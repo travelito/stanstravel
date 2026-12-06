@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbNode, graph, pageUrl, trainTripNode } from "@/lib/schema";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
-import { localizedAlternates } from "@/lib/seo";
+import { localizedAlternates, seoDescription, seoTitle } from "@/lib/seo";
 import { getAllTrainTickets, getTrainTicketBySlug } from "@/lib/data/train-tickets";
 
 export async function generateStaticParams() {
@@ -23,8 +23,8 @@ export async function generateMetadata({
   const ticket = await getTrainTicketBySlug(params.slug);
   if (!ticket) return {};
   return {
-    title: `${ticket.title[locale]} — ${t(locale, "siteName")}`,
-    description: ticket.summary[locale],
+    title: seoTitle(ticket.title[locale], t(locale, "siteName")),
+    description: seoDescription(ticket.summary[locale]),
     alternates: localizedAlternates(`/train-tickets/${ticket.slug}`, locale),
   };
 }

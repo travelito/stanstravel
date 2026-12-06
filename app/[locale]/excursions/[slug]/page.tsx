@@ -8,7 +8,7 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { cityLabel } from "@/lib/cities";
 import { formatHours } from "@/lib/duration";
-import { localizedAlternates } from "@/lib/seo";
+import { localizedAlternates, seoDescription, seoTitle } from "@/lib/seo";
 import { getAllExcursions, getExcursionBySlug } from "@/lib/data/excursions";
 import { tourPaceQuickInfoItem } from "@/lib/tour-pace";
 import { ListingImage } from "@/components/ListingImage";
@@ -33,8 +33,8 @@ export async function generateMetadata({
   const excursion = await getExcursionBySlug(params.slug);
   if (!excursion) return {};
   return {
-    title: `${excursion.title[locale]} — ${t(locale, "siteName")}`,
-    description: excursion.summary[locale],
+    title: seoTitle(excursion.title[locale], t(locale, "siteName")),
+    description: seoDescription(excursion.summary[locale]),
     alternates: localizedAlternates(`/excursions/${excursion.slug}`, locale),
     openGraph: {
       title: excursion.title[locale],

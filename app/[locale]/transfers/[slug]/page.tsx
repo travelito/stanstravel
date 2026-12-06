@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbNode, graph, pageUrl, transferNode } from "@/lib/schema";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
-import { localizedAlternates } from "@/lib/seo";
+import { localizedAlternates, seoDescription, seoTitle } from "@/lib/seo";
 import { getAllTransfers, getTransferBySlug } from "@/lib/data/transfers";
 import { ListingImage } from "@/components/ListingImage";
 
@@ -24,8 +24,8 @@ export async function generateMetadata({
   const transfer = await getTransferBySlug(params.slug);
   if (!transfer) return {};
   return {
-    title: `${transfer.title[locale]} — ${t(locale, "siteName")}`,
-    description: transfer.summary[locale],
+    title: seoTitle(transfer.title[locale], t(locale, "siteName")),
+    description: seoDescription(transfer.summary[locale]),
     alternates: localizedAlternates(`/transfers/${transfer.slug}`, locale),
     openGraph: {
       title: transfer.title[locale],

@@ -7,7 +7,7 @@ import { Clock, User, Users, Languages, Car, Check, X } from "lucide-react";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { formatDuration } from "@/lib/duration";
-import { localizedAlternates } from "@/lib/seo";
+import { localizedAlternates, seoDescription, seoTitle } from "@/lib/seo";
 import { getAllTours, getTourBySlug } from "@/lib/data/tours";
 import { tourPaceQuickInfoItem } from "@/lib/tour-pace";
 import { ListingImage } from "@/components/ListingImage";
@@ -32,8 +32,8 @@ export async function generateMetadata({
   const tour = await getTourBySlug(params.slug);
   if (!tour) return {};
   return {
-    title: `${tour.title[locale]} — ${t(locale, "siteName")}`,
-    description: tour.summary[locale],
+    title: seoTitle(tour.title[locale], t(locale, "siteName")),
+    description: seoDescription(tour.summary[locale]),
     alternates: localizedAlternates(`/tours/${tour.slug}`, locale),
     openGraph: {
       title: tour.title[locale],
