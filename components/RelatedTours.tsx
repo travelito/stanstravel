@@ -3,7 +3,9 @@ import { t } from "@/lib/dictionary";
 import type { Tour } from "@/lib/data/tours";
 import { TourCard } from "@/components/TourCard";
 
-// Other tours (up to 3) shown under the tour being viewed.
+// Other tours (up to 3) shown under the tour being viewed: the ones that
+// follow the current tour in the list (wrapping around), so every tour gets
+// internal links, not just the first few.
 // Renders nothing when there are no other tours.
 export function RelatedTours({
   current,
@@ -14,7 +16,9 @@ export function RelatedTours({
   all: Tour[];
   locale: Locale;
 }) {
-  const related = all.filter((tour) => tour.slug !== current.slug).slice(0, 3);
+  const start = all.findIndex((tour) => tour.slug === current.slug);
+  const ordered = [...all.slice(start + 1), ...all.slice(0, Math.max(start, 0))];
+  const related = ordered.slice(0, 3);
   if (related.length === 0) return null;
 
   return (

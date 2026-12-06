@@ -5,6 +5,8 @@ import type { Excursion } from "@/lib/data/excursions";
 import { ExcursionCard } from "@/components/ExcursionCard";
 
 // Other excursions in the same city as the one being viewed (up to 3).
+// They are the ones that follow the current excursion in the list (wrapping
+// around), so every excursion gets internal links, not just the first few.
 // Renders nothing when the city has no other excursions.
 export function RelatedExcursions({
   current,
@@ -15,7 +17,10 @@ export function RelatedExcursions({
   all: Excursion[];
   locale: Locale;
 }) {
-  const related = all.filter((e) => e.city === current.city && e.slug !== current.slug).slice(0, 3);
+  const sameCity = all.filter((e) => e.city === current.city);
+  const start = sameCity.findIndex((e) => e.slug === current.slug);
+  const ordered = [...sameCity.slice(start + 1), ...sameCity.slice(0, Math.max(start, 0))];
+  const related = ordered.slice(0, 3);
   if (related.length === 0) return null;
 
   return (
