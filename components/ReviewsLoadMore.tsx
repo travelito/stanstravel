@@ -6,6 +6,8 @@ import { t } from "@/lib/dictionary";
 import { PUBLIC_REVIEW_COLUMNS, rowToPublicReview, type PublicReview } from "@/lib/reviews";
 import { REVIEWS_PAGE_SIZE } from "@/lib/data/reviews-constants";
 import { ReviewCard } from "@/components/ReviewCard";
+import { reviewListingLabel } from "@/lib/review-listing";
+import type { ReviewTarget } from "@/lib/review-targets";
 
 // Pagination for /reviews: the first page is rendered on the server; the next
 // pages are fetched straight from Supabase by the browser, so they cost no
@@ -14,10 +16,12 @@ export function ReviewsLoadMore({
   locale,
   firstOffset,
   total,
+  targets,
 }: {
   locale: Locale;
   firstOffset: number;
   total: number;
+  targets: ReviewTarget[];
 }) {
   const [items, setItems] = useState<PublicReview[]>([]);
   const [offset, setOffset] = useState(firstOffset);
@@ -50,7 +54,7 @@ export function ReviewsLoadMore({
       {items.length > 0 && (
         <div className="mt-4 flex flex-col gap-4">
           {items.map((r) => (
-            <ReviewCard key={r.id} review={r} locale={locale} />
+            <ReviewCard key={r.id} review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
           ))}
         </div>
       )}

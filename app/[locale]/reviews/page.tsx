@@ -8,6 +8,8 @@ import { getApprovedReviews, getReviewStats, REVIEWS_PAGE_SIZE } from "@/lib/dat
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewStars } from "@/components/ReviewStars";
 import { ReviewsLoadMore } from "@/components/ReviewsLoadMore";
+import { getReviewTargets } from "@/lib/review-targets";
+import { reviewListingLabel } from "@/lib/review-listing";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -26,7 +28,11 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 export default async function ReviewsPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
-  const [reviews, stats] = await Promise.all([getApprovedReviews({}, REVIEWS_PAGE_SIZE), getReviewStats({})]);
+  const [reviews, stats, targets] = await Promise.all([
+    getApprovedReviews({}, REVIEWS_PAGE_SIZE),
+    getReviewStats({}),
+    getReviewTargets(),
+  ]);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
@@ -63,11 +69,11 @@ export default async function ReviewsPage({ params }: { params: { locale: string
       ) : (
         <div className="mt-10 flex flex-col gap-4">
           {reviews.map((r) => (
-            <ReviewCard key={r.id} review={r} locale={locale} />
+            <ReviewCard key={r.id} review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
           ))}
         </div>
       )}
-      <ReviewsLoadMore locale={locale} firstOffset={reviews.length} total={stats.count} />
+      <ReviewsLoadMore locale={locale} firstOffset={reviews.length} total={stats.count} targets={targets} />
     </div>
   );
 }

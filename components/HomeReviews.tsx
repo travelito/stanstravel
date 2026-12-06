@@ -3,6 +3,7 @@ import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { getApprovedReviews, getReviewStats } from "@/lib/data/reviews";
 import { getReviewTargets } from "@/lib/review-targets";
+import { reviewListingLabel } from "@/lib/review-listing";
 import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewStars } from "@/components/ReviewStars";
 import { ReviewsCarousel } from "@/components/ReviewsCarousel";
@@ -39,7 +40,7 @@ export async function HomeReviews({ locale }: { locale: Locale }) {
           <div className="mt-6">
             <ReviewsCarousel locale={locale}>
               {reviews.map((r) => (
-                <ReviewCard key={r.id} review={r} locale={locale} compact />
+                <ReviewCard key={r.id} review={r} locale={locale} compact listing={reviewListingLabel(r, targets, locale)} />
               ))}
             </ReviewsCarousel>
           </div>
