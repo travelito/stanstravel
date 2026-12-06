@@ -7,7 +7,7 @@ import { getAllTours } from "@/lib/data/tours";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { TourCard } from "@/components/TourCard";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
-import { CityMap } from "@/components/CityMap";
+import { HomeReviews } from "@/components/HomeReviews";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, organizationNode, websiteNode } from "@/lib/schema";
@@ -77,12 +77,7 @@ export default async function HomePage({
         <CityExcursionRow key={city} city={city} excursions={items.slice(0, 3)} locale={locale} />
       ))}
 
-      <section className="py-12 flex flex-col items-center text-center">
-        <h2 className="font-display text-2xl mb-6">
-          {locale === "ru" ? "Где мы работаем" : "Where we operate"}
-        </h2>
-        <CityMap />
-      </section>
+      <HomeReviews locale={locale} />
     </div>
   );
 }

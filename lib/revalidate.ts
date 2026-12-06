@@ -87,8 +87,10 @@ export async function revalidateReviewPaths(
 ) {
   const urls: string[] = [];
   for (const locale of locales) {
+    // The home page shows the newest reviews, so it is refreshed too.
+    revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/reviews`);
-    urls.push(`/${locale}/reviews`);
+    urls.push(`/${locale}`, `/${locale}/reviews`);
     if (listing?.type && listing.slug) {
       const section = listingTypeToSection(listing.type);
       revalidatePath(`/${locale}/${section}/${listing.slug}`);
