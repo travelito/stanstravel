@@ -16,6 +16,14 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroCta: "Смотреть туры",
     toursTitle: "Туры по городам",
     toursListHeading: "Туры",
+    toursMetaDescription:
+      "Многодневные туры по Узбекистану на скоростных поездах: маршруты по Самарканду, Бухаре и Хиве.",
+    excursionsMetaDescription:
+      "Короткие экскурсии по Самарканду, Бухаре, Хиве и Ташкенту: с гидом, на несколько часов или на день.",
+    transfersMetaDescription:
+      "Трансферы между городами Узбекистана: Ташкент, Самарканд, Бухара. Бронирование через WhatsApp или Telegram.",
+    trainTicketsMetaDescription:
+      "Билеты на скоростные поезда по Узбекистану: Ташкент, Самарканд, Бухара, Хива. Помощь с оформлением.",
     excursionsTitle: "Короткие экскурсии",
     transfersTitle: "Трансферы между городами",
     trainTicketsTitle: "Билеты на скоростные поезда",
@@ -106,6 +114,14 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroCta: "Browse tours",
     toursTitle: "Tours by City",
     toursListHeading: "Tours",
+    toursMetaDescription:
+      "Multi-day tours across Uzbekistan by high-speed train: routes through Samarkand, Bukhara and Khiva.",
+    excursionsMetaDescription:
+      "Short guided excursions in Samarkand, Bukhara, Khiva and Tashkent: a few hours or a full day.",
+    transfersMetaDescription:
+      "Transfers between cities in Uzbekistan: Tashkent, Samarkand, Bukhara. Book via WhatsApp or Telegram.",
+    trainTicketsMetaDescription:
+      "Tickets for high-speed trains in Uzbekistan: Tashkent, Samarkand, Bukhara, Khiva. Booking help included.",
     excursionsTitle: "Short Excursions",
     transfersTitle: "Transfers between Cities",
     trainTicketsTitle: "High-Speed Train Tickets",

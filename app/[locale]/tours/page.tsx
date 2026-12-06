@@ -19,7 +19,7 @@ export async function generateMetadata({
   const locale = params.locale as Locale;
   return {
     title: `${t(locale, "toursTitle")} — ${t(locale, "siteName")}`,
-    description: t(locale, "heroSubtitle"),
+    description: t(locale, "toursMetaDescription"),
     alternates: localizedAlternates("/tours", locale),
   };
 }
