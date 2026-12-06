@@ -4,6 +4,8 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { notFound } from "next/navigation";
 import { localizedAlternates } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { phone, whatsappNumber } from "@/lib/contact";
 
 export function generateStaticParams() {
@@ -28,6 +30,20 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
 
+  const jsonLd = graph(
+    pageNode({
+      locale,
+      path: "/about",
+      type: "AboutPage",
+      name: t(locale, "aboutTitle"),
+      description: t(locale, "aboutIntro"),
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "aboutTitle"), url: pageUrl(locale, "/about") },
+    ]),
+  );
+
   const reasons = [
     { title: t(locale, "aboutReason1Title"), body: t(locale, "aboutReason1Body") },
     { title: t(locale, "aboutReason2Title"), body: t(locale, "aboutReason2Body") },
@@ -36,6 +52,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTransfers } from "@/lib/data/transfers";
 import { notFound } from "next/navigation";
 import { ListingImage } from "@/components/ListingImage";
@@ -30,8 +32,24 @@ export default async function TransfersPage({ params }: { params: { locale: stri
   const locale = params.locale as Locale;
   const transfers = await getAllTransfers();
 
+  const jsonLd = graph(
+    pageNode({
+      locale,
+      path: "/transfers",
+      type: "CollectionPage",
+      name: t(locale, "transfersTitle"),
+      description: t(locale, "transfersMetaDescription"),
+      items: transfers.map((tr) => ({ name: tr.title[locale], path: `/transfers/${tr.slug}` })),
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "transfersTitle"), url: pageUrl(locale, "/transfers") },
+    ]),
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}

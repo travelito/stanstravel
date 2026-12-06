@@ -126,6 +126,42 @@ export function trainTripNode(input: {
   };
 }
 
+// A list page (tours, excursions, ...) or the "about" page. `items` are the
+// listings shown on the page, so the markup matches what visitors see.
+export function pageNode(input: {
+  locale: Locale;
+  path: string;
+  type: "CollectionPage" | "AboutPage";
+  name: string;
+  description: string;
+  items?: { name: string; path: string }[];
+}) {
+  const url = pageUrl(input.locale, input.path);
+  return {
+    "@type": input.type,
+    "@id": `${url}#webpage`,
+    url,
+    name: input.name,
+    description: input.description,
+    inLanguage: langTag[input.locale],
+    isPartOf: { "@id": websiteId },
+    ...(input.type === "AboutPage" ? { about: { "@id": orgId } } : {}),
+    ...(input.items && input.items.length > 0
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: input.items.map((item, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              name: item.name,
+              url: pageUrl(input.locale, item.path),
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
 // Wraps nodes into a single JSON-LD document.
 export function graph(...nodes: object[]) {
   return { "@context": "https://schema.org", "@graph": nodes };

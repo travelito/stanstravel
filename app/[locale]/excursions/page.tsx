@@ -3,6 +3,8 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { cityLabel } from "@/lib/cities";
 import { localizedAlternates } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { ExcursionCard } from "@/components/ExcursionCard";
 import { CityFilterTabs } from "@/components/CityFilterTabs";
@@ -43,8 +45,24 @@ export default async function ExcursionsPage({
   const activeCity = requestedCity && cityOrder.includes(requestedCity) ? requestedCity : null;
   const sections = activeCity ? grouped.filter(([city]) => city === activeCity) : grouped;
 
+  const jsonLd = graph(
+    pageNode({
+      locale,
+      path: "/excursions",
+      type: "CollectionPage",
+      name: t(locale, "excursionsTitle"),
+      description: t(locale, "excursionsMetaDescription"),
+      items: allExcursions.map((e) => ({ name: e.title[locale], path: `/excursions/${e.slug}` })),
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "excursionsTitle"), url: pageUrl(locale, "/excursions") },
+    ]),
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <a href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}

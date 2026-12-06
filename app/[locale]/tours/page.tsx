@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTours } from "@/lib/data/tours";
 import { TourCard } from "@/components/TourCard";
 import { notFound } from "next/navigation";
@@ -33,8 +35,24 @@ export default async function ToursPage({
   const locale = params.locale as Locale;
   const tours = await getAllTours();
 
+  const jsonLd = graph(
+    pageNode({
+      locale,
+      path: "/tours",
+      type: "CollectionPage",
+      name: t(locale, "toursTitle"),
+      description: t(locale, "toursMetaDescription"),
+      items: tours.map((tour) => ({ name: tour.title[locale], path: `/tours/${tour.slug}` })),
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "toursTitle"), url: pageUrl(locale, "/tours") },
+    ]),
+  );
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <a href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
