@@ -39,8 +39,8 @@ export default async function AdminTrainTicketsPage() {
                 {ticket.fromCity} → {ticket.toCity}
               </td>
               <td className="py-3 pr-4">{ticket.train}</td>
-              <td className="py-3 pr-4 font-mono">${ticket.priceUsd}</td>
-              <td className="py-3 pr-4 font-mono">{ticket.durationHours} ч</td>
+              <td className="py-3 pr-4 font-mono">{ticket.priceUsd > 0 ? `$${ticket.priceUsd}` : "—"}</td>
+              <td className="py-3 pr-4 font-mono">{ticket.durationHours > 0 ? `${ticket.durationHours} ч` : "—"}</td>
               <td className="py-3 pr-4 text-right">
                 <div className="flex items-center justify-end gap-4">
                   <Link href={`/admin/train-tickets/${ticket.slug}`} className="text-turquoise hover:text-indigo">

@@ -56,7 +56,8 @@ export default async function TransfersPage({ params }: { params: { locale: stri
         </Link>{" "}
         / {t(locale, "transfersTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-8">{t(locale, "transfersTitle")}</h1>
+      <h1 className="font-display text-3xl mb-4">{t(locale, "transfersTitle")}</h1>
+      <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "transfersIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {transfers.map((tr, i) => (
           <div
@@ -77,18 +78,26 @@ export default async function TransfersPage({ params }: { params: { locale: stri
               </p>
               <h2 className="font-display text-lg mt-1">{tr.title[locale]}</h2>
               <p className="text-sm text-ink/70 mt-2">{tr.summary[locale]}</p>
-              <div className="flex justify-between mt-4 font-mono text-sm">
-                <span>
-                  {tr.durationHours} {t(locale, "hours")}
-                </span>
-                <span className="text-indigo font-semibold">
-                  {t(locale, "fromPrice")} ${tr.priceUsd}
-                </span>
-              </div>
+              {(tr.durationHours > 0 || tr.priceUsd > 0) && (
+                <div className="flex justify-between mt-4 font-mono text-sm">
+                  <span>{tr.durationHours > 0 && `${tr.durationHours} ${t(locale, "hours")}`}</span>
+                  {tr.priceUsd > 0 && (
+                    <span className="text-indigo font-semibold">
+                      {t(locale, "fromPrice")} ${tr.priceUsd}
+                    </span>
+                  )}
+                </div>
+              )}
             </Link>
           </div>
         ))}
       </div>
+      <p className="mt-10 text-sm text-ink/70">
+        {t(locale, "transfersTrainPrompt")}{" "}
+        <Link href={`/${locale}/train-tickets`} className="text-turquoise hover:text-indigo">
+          {t(locale, "trainTicketsTitle")}
+        </Link>
+      </p>
     </div>
   );
 }

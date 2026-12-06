@@ -72,14 +72,20 @@ export default async function TrainTicketDetailPage({
       </p>
       <h1 className="font-display text-3xl mt-2">{ticket!.title[locale]}</h1>
       <p className="mt-6 text-ink/90 leading-relaxed">{ticket!.summary[locale]}</p>
-      <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
-        <span>
-          {t(locale, "duration")}: {ticket!.durationHours} {t(locale, "hours")}
-        </span>
-        <span className="text-indigo font-semibold">
-          {t(locale, "fromPrice")} ${ticket!.priceUsd}
-        </span>
-      </div>
+      {(ticket!.durationHours > 0 || ticket!.priceUsd > 0) && (
+        <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
+          {ticket!.durationHours > 0 && (
+            <span>
+              {t(locale, "duration")}: {ticket!.durationHours} {t(locale, "hours")}
+            </span>
+          )}
+          {ticket!.priceUsd > 0 && (
+            <span className="text-indigo font-semibold">
+              {t(locale, "fromPrice")} ${ticket!.priceUsd}
+            </span>
+          )}
+        </div>
+      )}
       <Link
         href={`/${locale}/train-tickets`}
         className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"

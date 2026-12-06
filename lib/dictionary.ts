@@ -24,8 +24,14 @@ export const dictionary: Record<Locale, Record<string, string>> = {
       "Короткие экскурсии по Самарканду, Бухаре, Хиве и Ташкенту: с гидом, на несколько часов или на день.",
     transfersMetaDescription:
       "Трансферы между городами Узбекистана: Ташкент, Самарканд, Бухара. Бронирование через WhatsApp или Telegram.",
+    transfersIntro:
+      "Частные трансферы по Узбекистану на автомобиле: между Ташкентом, Самаркандом, Бухарой и Хивой. Нужного направления нет в списке? Напишите нам в WhatsApp или Telegram: организуем любой трансфер по Узбекистану.",
+    transfersTrainPrompt: "Удобнее поехать на поезде?",
     trainTicketsMetaDescription:
       "Билеты на скоростные поезда по Узбекистану: Ташкент, Самарканд, Бухара, Хива. Помощь с оформлением.",
+    trainTicketsIntro:
+      "Скоростные и высокоскоростные поезда Afrosiyob (Афросиаб) соединяют Ташкент, Самарканд, Бухару и Хиву. Здесь можно заказать билеты на поезд по основным направлениям: Ташкент — Самарканд, Самарканд — Бухара, Ташкент — Бухара, Бухара — Хива, Самарканд — Хива, Ташкент — Хива и обратно. Поезд Ташкент — Самарканд идёт около 2 часов, Самарканд — Бухара около 1,5 часа, Ташкент — Бухара около 4 часов. Выберите маршрут и напишите нам в WhatsApp или Telegram: мы оформим билет для вас.",
+    trainTicketsCarPrompt: "Хотите поехать на машине?",
     excursionsTitle: "Короткие экскурсии",
     transfersTitle: "Трансферы между городами",
     trainTicketsTitle: "Билеты на скоростные поезда",
@@ -124,8 +130,14 @@ export const dictionary: Record<Locale, Record<string, string>> = {
       "Short guided excursions in Samarkand, Bukhara, Khiva and Tashkent: a few hours or a full day.",
     transfersMetaDescription:
       "Transfers between cities in Uzbekistan: Tashkent, Samarkand, Bukhara. Book via WhatsApp or Telegram.",
+    transfersIntro:
+      "Private car transfers across Uzbekistan between Tashkent, Samarkand, Bukhara and Khiva. Don't see your route? Message us on WhatsApp or Telegram and we will arrange any transfer in Uzbekistan.",
+    transfersTrainPrompt: "Prefer the train?",
     trainTicketsMetaDescription:
       "Tickets for high-speed trains in Uzbekistan: Tashkent, Samarkand, Bukhara, Khiva. Booking help included.",
+    trainTicketsIntro:
+      "Afrosiyob high-speed trains connect Tashkent, Samarkand, Bukhara and Khiva. Here you can book Uzbekistan train tickets for the main routes: Tashkent to Samarkand, Samarkand to Bukhara, Tashkent to Bukhara, Bukhara to Khiva, Samarkand to Khiva, Tashkent to Khiva and back. The Tashkent to Samarkand train takes about 2 hours, Samarkand to Bukhara about 1.5 hours, and Tashkent to Bukhara about 4 hours. Choose your route and message us on WhatsApp or Telegram, and we will arrange the ticket for you.",
+    trainTicketsCarPrompt: "Prefer to go by car?",
     excursionsTitle: "Short Excursions",
     transfersTitle: "Transfers between Cities",
     trainTicketsTitle: "High-Speed Train Tickets",

@@ -60,11 +60,10 @@ export function TransferForm({
 
       <div className="grid grid-cols-2 gap-4">
         <label className={labelClass}>
-          Цена, $
+          Цена, $ (0 или пусто: не показывать)
           <input
             type="number"
             name="price_usd"
-            required
             min={0}
             step="1"
             defaultValue={transfer?.priceUsd}
@@ -72,11 +71,10 @@ export function TransferForm({
           />
         </label>
         <label className={labelClass}>
-          Длительность, часы
+          Длительность, часы (0 или пусто: не показывать)
           <input
             type="number"
             name="duration_hours"
-            required
             min={0}
             step="0.5"
             defaultValue={transfer?.durationHours}

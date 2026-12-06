@@ -90,14 +90,20 @@ export default async function TransferDetailPage({
       </p>
       <h1 className="font-display text-3xl mt-2">{transfer!.title[locale]}</h1>
       <p className="mt-6 text-ink/90 leading-relaxed">{transfer!.summary[locale]}</p>
-      <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
-        <span>
-          {t(locale, "duration")}: {transfer!.durationHours} {t(locale, "hours")}
-        </span>
-        <span className="text-indigo font-semibold">
-          {t(locale, "fromPrice")} ${transfer!.priceUsd}
-        </span>
-      </div>
+      {(transfer!.durationHours > 0 || transfer!.priceUsd > 0) && (
+        <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
+          {transfer!.durationHours > 0 && (
+            <span>
+              {t(locale, "duration")}: {transfer!.durationHours} {t(locale, "hours")}
+            </span>
+          )}
+          {transfer!.priceUsd > 0 && (
+            <span className="text-indigo font-semibold">
+              {t(locale, "fromPrice")} ${transfer!.priceUsd}
+            </span>
+          )}
+        </div>
+      )}
       <Link
         href={`/${locale}/transfers`}
         className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"

@@ -55,7 +55,8 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
         </Link>{" "}
         / {t(locale, "trainTicketsTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-8">{t(locale, "trainTicketsTitle")}</h1>
+      <h1 className="font-display text-3xl mb-4">{t(locale, "trainTicketsTitle")}</h1>
+      <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "trainTicketsIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {tickets.map((tt) => (
           <Link
@@ -68,17 +69,25 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
             </p>
             <h2 className="font-display text-lg mt-1">{tt.title[locale]}</h2>
             <p className="text-sm text-ink/70 mt-2">{tt.summary[locale]}</p>
-            <div className="flex justify-between mt-4 font-mono text-sm">
-              <span>
-                {tt.durationHours} {t(locale, "hours")}
-              </span>
-              <span className="text-indigo font-semibold">
-                {t(locale, "fromPrice")} ${tt.priceUsd}
-              </span>
-            </div>
+            {(tt.durationHours > 0 || tt.priceUsd > 0) && (
+              <div className="flex justify-between mt-4 font-mono text-sm">
+                <span>{tt.durationHours > 0 && `${tt.durationHours} ${t(locale, "hours")}`}</span>
+                {tt.priceUsd > 0 && (
+                  <span className="text-indigo font-semibold">
+                    {t(locale, "fromPrice")} ${tt.priceUsd}
+                  </span>
+                )}
+              </div>
+            )}
           </Link>
         ))}
       </div>
+      <p className="mt-10 text-sm text-ink/70">
+        {t(locale, "trainTicketsCarPrompt")}{" "}
+        <Link href={`/${locale}/transfers`} className="text-turquoise hover:text-indigo">
+          {t(locale, "transfersTitle")}
+        </Link>
+      </p>
     </div>
   );
 }

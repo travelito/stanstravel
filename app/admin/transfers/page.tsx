@@ -39,8 +39,8 @@ export default async function AdminTransfersPage() {
                 {transfer.fromCity} → {transfer.toCity}
               </td>
               <td className="py-3 pr-4">{transfer.transportType}</td>
-              <td className="py-3 pr-4 font-mono">${transfer.priceUsd}</td>
-              <td className="py-3 pr-4 font-mono">{transfer.durationHours} ч</td>
+              <td className="py-3 pr-4 font-mono">{transfer.priceUsd > 0 ? `$${transfer.priceUsd}` : "—"}</td>
+              <td className="py-3 pr-4 font-mono">{transfer.durationHours > 0 ? `${transfer.durationHours} ч` : "—"}</td>
               <td className="py-3 pr-4 text-right">
                 <div className="flex items-center justify-end gap-4">
                   <Link href={`/admin/transfers/${transfer.slug}`} className="text-turquoise hover:text-indigo">
