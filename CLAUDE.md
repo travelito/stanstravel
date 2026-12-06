@@ -59,6 +59,35 @@ Next.js 14 (App Router), React 18, TypeScript, Tailwind, Supabase.
 - [ ] `ExcursionCard.tsx` берёт цену из старого поля `price_usd` (`excursion.priceUsd`), а не через `lib/pricing.ts`. Для групповых тарифов нужна подпись «от $X за группу» (в словаре такой строки пока нет).
 - [ ] Слабый контраст текста на карточках и в Quick Info (`QuickInfoRow.tsx`) на странице тура.
 - [ ] Заполнить через админку для экскурсий: `included` / `not_included`, `tour_type`, `guide_language`, `pickup_included`, `tour_pace` (поля в админке есть). Особенно 3 экскурсии: `cave-of-saint-khazrat-dawud`, `imam-al-bukhari-memorial-complex`, `tashkent-to-khiva-high-speed-train`. (Заполненность данных в БД не проверялась.)
-- [ ] Проверить индексацию в Google Search Console.
+- [ ] Проверить индексацию в Google Search Console и убедиться, что sitemap отправлен и принят.
+- [ ] Яндекс Метрика: создать 3 цели типа «JavaScript-событие» с идентификаторами `contact_whatsapp`, `contact_telegram`, `contact_phone` (счётчик 111878420). В GA4 отметить эти же события ключевыми.
+- [ ] Подключить Bing Webmaster Tools (проще импортом из Google Search Console); там же смотреть статус IndexNow.
+- [ ] В админке проверить город у экскурсии `zaamin-nature-reserve` (сейчас стоит Самарканд).
+- [ ] Автоотправка в IndexNow при изменениях в админке (сейчас была только одноразовая отправка всех адресов из sitemap).
+- [ ] FAQ-блоки из реальных вопросов клиентов (+ разметка FAQPage только по видимому тексту); расширить тонкие страницы (билеты на поезда ~80 слов, «О нас» ~120).
+- [ ] Замерить Core Web Vitals (PageSpeed Insights) и мобильную версию вручную.
 
 **Уже сделано:** hreflang на всех страницах; 308-редирект `/` → `/ru`; sitemap; `unoptimized` для фото + три размера; кэш фото на год; верификация Яндекс.Вебмастера.
+
+**SEO-аудит, декабрь 2026 (всё выложено):**
+- Скрытый `h2` (sr-only) на `/tours`, чтобы не пропускался уровень заголовков (h1 → h2 → h3).
+- `meta description` на карточках обрезается до ~155 знаков функцией `seoDescription` (`lib/seo.ts`). Title намеренно НЕ обрезается: два тура отличаются только концом названия, после обрезки получались дубли. Текст на странице и в базе не менялся.
+- Описания для списков `/tours`, `/excursions`, `/transfers`, `/train-tickets` (ключи `*MetaDescription` в `lib/dictionary.ts`), у `/tours` отличается от главной.
+- События кликов WhatsApp / Telegram / телефон: один слушатель `components/ContactTracking.tsx` (подключён в `app/[locale]/layout.tsx`), шлёт `contact_whatsapp|telegram|phone` в GA4 и Метрику. `BookingForm.tsx` не менялся.
+- Блок «Похожие» (`RelatedTours`, `RelatedExcursions`) на карточках туров и экскурсий: три следующие по списку, по кругу.
+- Favicon (`app/favicon.ico`, `icon.png`, `apple-icon.png`) и og:image по умолчанию (`app/[locale]/opengraph-image.jpg`) из логотипа; у карточек остаются свои фото.
+- Schema `CollectionPage` / `AboutPage` + `BreadcrumbList` на списках и «О нас» (`pageNode` в `lib/schema.ts`); теперь разметка на всех страницах.
+- `/excursions?city=<неизвестный>` отдаёт 404; canonical у фильтра остаётся на странице без параметра.
+- IndexNow: ключ-файл в `public/`, адреса из sitemap отправлены один раз (ответ 202).
+- Известно: при частых запросах с одного адреса Vercel включает защитную проверку (403) только для этого адреса; на посетителей и поисковики не влияет.
+
+## 6. Материалы
+- `docs/search-demand-audit.md` — аудит поискового спроса туристов по Узбекистану (декабрь 2026): что ищут, ключевые слова на EN и RU, рынки, сезонность. Использовать при работе над SEO, текстами страниц и новыми разделами. Раздел «Возможности» в нём написан для JamTrips — для StansTravel применять с учётом своего ассортимента.
+- `docs/seo-keywords.md` — рабочий список ключевых слов EN/RU по разделам сайта, идеи гидов и список того, что мы НЕ продаём. Основан на аудите (✅ = реальные подсказки Google), фразы только из Gemini помечены ◻ и не подтверждены. Брать за основу при правке заголовков, описаний и мета-тегов. Объёмов запросов нет: смотреть Wordstat / Search Console.
+
+## 7. Навык Impeccable (дизайн-проверки)
+- Установлен в `.claude/skills/impeccable` (автор Paul Bakaus, github.com/pbakaus/impeccable, версия 4.13.1). Хуки НЕ подключены: плагином не ставить.
+- Описание продукта для навыка: `PRODUCT.md` в корне. DESIGN.md пока нет: создаётся командой `document` по текущему коду, без смены дизайна.
+- Команды: `/impeccable audit`, `critique`, `polish`, `typeset`, `layout`, `colorize`, `clarify`, `adapt`.
+- Правила для навыка в этом проекте: сначала только `audit` и `critique` (смотреть, не менять). Правки кода показывать владельцу через `git diff` и только после «ок». Не менять `lib/pricing.ts`, `BookingForm.tsx`, `PricingFields.tsx`. Не добавлять отзывы, рейтинги и срочность. Входить в аккаунт Impeccable (`npx impeccable login`) не нужно.
+- При первом запуске навык сам скачивает свою программу с github.com/pbakaus/impeccable/releases (проверяется по контрольной сумме).
