@@ -5,6 +5,7 @@ import { locales, isLocale, type Locale } from "@/lib/locales";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { QuickContact } from "@/components/QuickContact";
+import { ContactTracking } from "@/components/ContactTracking";
 import "@/app/globals.css";
 
 const yandexMetrikaId = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID;
@@ -84,6 +85,7 @@ export default function LocaleLayout({
         <main className="flex-1">{children}</main>
         <Footer locale={locale} />
         <QuickContact locale={locale} />
+        <ContactTracking metrikaId={yandexMetrikaId} />
       </body>
     </html>
   );
