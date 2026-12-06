@@ -1,3 +1,4 @@
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 import { getReviewTargets } from "@/lib/review-targets";
 import { createReview } from "@/app/admin/reviews/actions";
 import { ReviewFields } from "@/components/admin/ReviewFields";
@@ -8,6 +9,7 @@ export default async function NewReviewPage({ searchParams }: { searchParams: { 
   const targets = await getReviewTargets();
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
+      <AdminBackLink href="/admin/reviews" label="Все отзывы" />
       <h1 className="mb-2 font-display text-2xl">Добавить отзыв вручную</h1>
       <p className="mb-8 text-sm text-ink/70">
         Только настоящие отзывы реальных клиентов (например, присланные в WhatsApp или Telegram) и только с их согласием

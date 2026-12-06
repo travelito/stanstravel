@@ -1,3 +1,4 @@
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 import { notFound } from "next/navigation";
 import { getTrainTicketBySlug } from "@/lib/data/train-tickets";
 import { updateTrainTicket, deleteTrainTicket } from "@/app/admin/train-tickets/actions";
@@ -20,6 +21,7 @@ export default async function EditTrainTicketPage({
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
+      <AdminBackLink href="/admin/train-tickets" label="Все жд-билеты" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Билет: {ticket.title.ru}</h1>
         <form action={deleteTrainTicket}>

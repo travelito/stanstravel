@@ -1,3 +1,4 @@
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 import { notFound } from "next/navigation";
 import { getExcursionBySlug } from "@/lib/data/excursions";
 import { updateExcursion, deleteExcursion } from "@/app/admin/excursions/actions";
@@ -20,6 +21,7 @@ export default async function EditExcursionPage({
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
+      <AdminBackLink href="/admin/excursions" label="Все экскурсии" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Экскурсия: {excursion.title.ru}</h1>
         <form action={deleteExcursion}>

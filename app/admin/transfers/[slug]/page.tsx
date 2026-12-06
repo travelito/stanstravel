@@ -1,3 +1,4 @@
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 import { notFound } from "next/navigation";
 import { getTransferBySlug } from "@/lib/data/transfers";
 import { updateTransfer, deleteTransfer } from "@/app/admin/transfers/actions";
@@ -20,6 +21,7 @@ export default async function EditTransferPage({
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
+      <AdminBackLink href="/admin/transfers" label="Все трансферы" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Трансфер: {transfer.title.ru}</h1>
         <form action={deleteTransfer}>

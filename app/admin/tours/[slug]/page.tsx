@@ -1,3 +1,4 @@
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 import { notFound } from "next/navigation";
 import { getTourBySlug } from "@/lib/data/tours";
 import { updateTour, deleteTour } from "@/app/admin/tours/actions";
@@ -20,6 +21,7 @@ export default async function EditTourPage({
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
+      <AdminBackLink href="/admin/tours" label="Все туры" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Тур: {tour.title.ru}</h1>
         <form action={deleteTour}>
