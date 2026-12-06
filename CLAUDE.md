@@ -60,7 +60,8 @@ Next.js 14 (App Router), React 18, TypeScript, Tailwind, Supabase.
 - [ ] Слабый контраст текста на карточках и в Quick Info (`QuickInfoRow.tsx`) на странице тура.
 - [ ] Заполнить через админку для экскурсий: `included` / `not_included`, `tour_type`, `guide_language`, `pickup_included`, `tour_pace` (поля в админке есть). Особенно 3 экскурсии: `cave-of-saint-khazrat-dawud`, `imam-al-bukhari-memorial-complex`, `tashkent-to-khiva-high-speed-train`. (Заполненность данных в БД не проверялась.)
 - [ ] Проверить индексацию в Google Search Console и убедиться, что sitemap отправлен и принят.
-- [ ] Яндекс Метрика: создать 3 цели типа «JavaScript-событие» с идентификаторами `contact_whatsapp`, `contact_telegram`, `contact_phone` (счётчик 111878420). В GA4 отметить эти же события ключевыми.
+- [ ] GA4: отметить события `contact_whatsapp`, `contact_telegram`, `contact_phone` ключевыми (Admin → Events → Mark as key event; появятся через 1–2 дня после первых кликов).
+- [ ] Яндекс Метрика (счётчик 111878420): цели «телеграм клик», «ватсап клик», «клик по телефону» уже есть (типы «мессенджер» и «номер», считают клики сами), JS-цели создавать не нужно. Через пару дней проверить в «Конверсиях», что клики из формы бронирования тоже считаются.
 - [ ] Подключить Bing Webmaster Tools (проще импортом из Google Search Console); там же смотреть статус IndexNow.
 - [ ] В админке проверить город у экскурсии `zaamin-nature-reserve` (сейчас стоит Самарканд).
 - [ ] Автоотправка в IndexNow при изменениях в админке (сейчас была только одноразовая отправка всех адресов из sitemap).
