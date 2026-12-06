@@ -17,13 +17,6 @@ export function seoDescription(text: string, max = 155): string {
   return shorten(text, max);
 }
 
-// Page title for search results (~65 characters). If "Title — Brand" is too
-// long, the brand is dropped first, then the title itself is shortened.
-export function seoTitle(title: string, siteName: string, max = 65): string {
-  const full = `${title} — ${siteName}`;
-  return full.length <= max ? full : shorten(title, max);
-}
-
 // Next.js does not merge `alternates` between a layout and a page — whichever
 // segment sets it last wins outright. Since every page sets its own
 // `alternates.canonical`, that silently wiped the hreflang tags the root
