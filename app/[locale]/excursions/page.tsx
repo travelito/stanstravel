@@ -42,7 +42,9 @@ export default async function ExcursionsPage({
   const cityOrder = grouped.map(([city]) => city);
 
   const requestedCity = searchParams.city;
-  const activeCity = requestedCity && cityOrder.includes(requestedCity) ? requestedCity : null;
+  // An unknown city in the URL (?city=zzz) is a real 404, not a copy of the full list.
+  if (requestedCity && !cityOrder.includes(requestedCity)) notFound();
+  const activeCity = requestedCity || null;
   const sections = activeCity ? grouped.filter(([city]) => city === activeCity) : grouped;
 
   const jsonLd = graph(
