@@ -24,6 +24,21 @@ export default async function EditReviewPage({
   const review = data as AdminReview;
   const targets = await getReviewTargets();
   const back = `/admin/reviews/${review.id}`;
+  // Date shown on the site: the chosen one, else the day it was sent.
+  const shownDate = (review.published_at ?? review.created_at).slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const dateInput = (
+    <label className="flex flex-col gap-1 text-sm">
+      Дата отзыва на сайте
+      <input
+        type="date"
+        name="published_date"
+        defaultValue={shownDate}
+        max={today}
+        className="rounded-md border border-ink/20 bg-white px-3 py-2"
+      />
+    </label>
+  );
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
@@ -36,15 +51,15 @@ export default async function EditReviewPage({
       <p className="mt-2 font-mono text-xs text-ink/60">
         {STATUS_LABEL[review.status]} · {review.source === "admin" ? "добавлен вручную" : "с сайта"} ·{" "}
         {new Date(review.created_at).toLocaleString("ru-RU")}
-        {review.contact && <> · контакт (не публикуется): {review.contact}</>}
       </p>
 
       <div className="my-6 flex flex-wrap items-center gap-4 text-sm">
         {review.status !== "approved" && (
-          <form action={setReviewStatus}>
+          <form action={setReviewStatus} className="flex flex-wrap items-end gap-3">
             <input type="hidden" name="id" value={review.id} />
             <input type="hidden" name="status" value="approved" />
             <input type="hidden" name="back" value={back} />
+            {dateInput}
             <button className="rounded-md bg-green-700 px-4 py-2 text-white hover:bg-green-800">Одобрить и опубликовать</button>
           </form>
         )}
@@ -81,6 +96,7 @@ export default async function EditReviewPage({
       <form action={updateReview} className="flex flex-col gap-5">
         <input type="hidden" name="id" value={review.id} />
         <ReviewFields review={review} targets={targets} />
+        {review.status === "approved" && dateInput}
         <button className="self-start rounded-md bg-indigo px-5 py-2.5 text-plaster hover:bg-turquoise">Сохранить</button>
       </form>
 

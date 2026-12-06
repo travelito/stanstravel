@@ -14,6 +14,16 @@ import {
 
 const URL_RE = /(https?:\/\/|www\.)/i;
 
+// "YYYY-MM-DD" from a date input -> timestamp shown as the review date.
+// Noon UTC keeps the calendar day the same in every time zone.
+function publishedAtFromDate(value: FormDataEntryValue | null): string | null {
+  const s = text(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toISOString();
+}
+
 type Listing = { type: ReviewListingType | null; slug: string | null };
 
 function parseTarget(value: FormDataEntryValue | null): Listing {
@@ -40,14 +50,12 @@ function reviewFields(formData: FormData): { fields: Record<string, unknown>; li
   if (URL_RE.test(name) || URL_RE.test(body)) return { error: "Ссылки в имени и тексте не допускаются." };
 
   const listing = parseTarget(formData.get("target"));
-  const month = text(formData.get("trip_month"));
   const reply = nullable(formData.get("owner_reply"));
   return {
     listing,
     fields: {
       author_name: name,
       author_country: nullable(formData.get("author_country")),
-      trip_month: month ? `${month}-01` : null,
       rating,
       body,
       locale: text(formData.get("locale")) === "en" ? "en" : "ru",
@@ -72,6 +80,8 @@ export async function updateReview(formData: FormData) {
     .maybeSingle();
 
   const fields = { ...parsed.fields } as Record<string, unknown>;
+  const shownDate = publishedAtFromDate(formData.get("published_date"));
+  if (shownDate) fields.published_at = shownDate;
   // Stamp the reply date only when the reply text actually changes.
   if (fields.owner_reply !== (before?.owner_reply ?? null)) {
     fields.owner_reply_at = fields.owner_reply ? new Date().toISOString() : null;
@@ -99,7 +109,6 @@ export async function createReview(formData: FormData) {
     source: "admin",
     status: "pending",
     consent: formData.get("consent") === "on",
-    contact: nullable(formData.get("contact")),
   });
   if (error) {
     const msg = /consent/i.test(error.message) ? "Нужно подтвердить согласие автора на публикацию." : error.message;
@@ -116,9 +125,12 @@ export async function setReviewStatus(formData: FormData) {
   if (!["pending", "approved", "rejected"].includes(status)) redirect(back);
 
   const supabase = await createClient();
+  const update: Record<string, unknown> = { status };
+  const shownDate = publishedAtFromDate(formData.get("published_date"));
+  if (status === "approved" && shownDate) update.published_at = shownDate;
   const { data } = await supabase
     .from("reviews")
-    .update({ status })
+    .update(update)
     .eq("id", id)
     .select("listing_type, listing_slug")
     .maybeSingle();

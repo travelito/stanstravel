@@ -12,12 +12,11 @@ export type AdminReview = {
   listing_slug: string | null;
   author_name: string;
   author_country: string | null;
-  trip_month: string | null;
   rating: number;
   body: string;
   locale: "ru" | "en";
   photos: { thumb: string; full: string }[];
-  contact: string | null;
+  published_at: string | null;
   owner_reply: string | null;
   admin_note: string | null;
 };
@@ -60,7 +59,7 @@ export function ReviewFields({ review, targets }: { review?: AdminReview; target
           <input name="author_country" maxLength={60} defaultValue={review?.author_country ?? ""} className={inputClass} />
         </label>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         <label className={labelClass}>
           Оценка
           <select name="rating" defaultValue={review?.rating ?? 5} className={inputClass}>
@@ -70,10 +69,6 @@ export function ReviewFields({ review, targets }: { review?: AdminReview; target
               </option>
             ))}
           </select>
-        </label>
-        <label className={labelClass}>
-          Месяц поездки
-          <input type="month" name="trip_month" defaultValue={review?.trip_month?.slice(0, 7) ?? ""} className={inputClass} />
         </label>
         <label className={labelClass}>
           Язык отзыва

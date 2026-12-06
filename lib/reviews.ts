@@ -39,10 +39,10 @@ export function isListingType(value: string): value is ReviewListingType {
   return ["tour", "excursion", "transfer", "train_ticket"].includes(value);
 }
 
-// Public columns only — contact, admin_note and consent are private and the
+// Public columns only — contact, admin_note and consent are private (contact is no longer collected) and the
 // database refuses `select *` for visitors.
 export const PUBLIC_REVIEW_COLUMNS =
-  "id,created_at,published_at,listing_type,listing_slug,author_name,author_country,trip_month,rating,body,locale,photos,owner_reply,owner_reply_at,source";
+  "id,created_at,published_at,listing_type,listing_slug,author_name,author_country,rating,body,locale,photos,owner_reply,owner_reply_at,source";
 
 export type PublicReview = {
   id: string;
@@ -52,7 +52,6 @@ export type PublicReview = {
   listingSlug: string | null;
   authorName: string;
   authorCountry: string | null;
-  tripMonth: string | null;
   rating: number;
   body: string;
   locale: "ru" | "en";
@@ -68,7 +67,6 @@ type PublicReviewRow = {
   listing_slug: string | null;
   author_name: string;
   author_country: string | null;
-  trip_month: string | null;
   rating: number;
   body: string;
   locale: "ru" | "en";
@@ -85,7 +83,6 @@ export function rowToPublicReview(row: PublicReviewRow): PublicReview {
     listingSlug: row.listing_slug,
     authorName: row.author_name,
     authorCountry: row.author_country,
-    tripMonth: row.trip_month,
     rating: row.rating,
     body: row.body,
     locale: row.locale,

@@ -85,20 +85,17 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
 
       const target = String(fd.get("target") ?? "");
       const [type, ...slugParts] = target.split(":");
-      const month = String(fd.get("trip_month") ?? "");
       const { error: insErr } = await supabase.from("reviews").insert({
         id,
         listing_type: target ? type : null,
         listing_slug: target ? slugParts.join(":") : null,
         author_name: name,
         author_country: String(fd.get("country") ?? "").trim() || null,
-        trip_month: month ? `${month}-01` : null,
         rating,
         body,
         locale,
         photos: uploaded,
         consent: true,
-        contact: String(fd.get("contact") ?? "").trim() || null,
       });
       if (insErr) {
         setError(/too many/i.test(insErr.message) ? t(locale, "reviewErrTooMany") : t(locale, "reviewErrSend"));
@@ -149,16 +146,10 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
         <span className="text-xs text-ink/60">{t(locale, "reviewNameHint")}</span>
       </label>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className={labelClass}>
-          {t(locale, "reviewCountry")}
-          <input type="text" name="country" maxLength={60} autoComplete="country-name" className={inputClass} />
-        </label>
-        <label className={labelClass}>
-          {t(locale, "reviewTripMonth")}
-          <input type="month" name="trip_month" className={inputClass} />
-        </label>
-      </div>
+      <label className={labelClass}>
+        {t(locale, "reviewCountry")}
+        <input type="text" name="country" maxLength={60} autoComplete="country-name" className={inputClass} />
+      </label>
 
       <fieldset className="flex flex-col gap-1 text-sm">
         <legend className="mb-1">{t(locale, "reviewRating")}</legend>
@@ -191,12 +182,6 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
           <ReviewPhotoPicker locale={locale} onChange={setPhotos} onBusyChange={setBusy} />
         </div>
       </div>
-
-      <label className={labelClass}>
-        {t(locale, "reviewContact")}
-        <input type="text" name="contact" maxLength={120} className={inputClass} />
-        <span className="text-xs text-ink/60">{t(locale, "reviewContactHint")}</span>
-      </label>
 
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="consent" className="mt-1 h-4 w-4" />
