@@ -15,6 +15,7 @@ import { ListingImage } from "@/components/ListingImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
+import { RelatedExcursions } from "@/components/RelatedExcursions";
 import { QuickInfoRow, type QuickInfoItem } from "@/components/QuickInfoRow";
 import type { PricingConfig } from "@/lib/pricing";
 
@@ -55,6 +56,7 @@ export default async function ExcursionDetailPage({
   const locale = params.locale as Locale;
   const excursion = await getExcursionBySlug(params.slug);
   if (!excursion) notFound();
+  const allExcursions = await getAllExcursions();
 
   const highlights = excursion!.highlights?.[locale] ?? [];
   const itinerary = excursion!.itinerary?.[locale] ?? [];
@@ -215,6 +217,8 @@ export default async function ExcursionDetailPage({
           </div>
         </aside>
       </div>
+
+      <RelatedExcursions current={excursion!} all={allExcursions} locale={locale} />
 
       <Link
         href={`/${locale}/excursions`}

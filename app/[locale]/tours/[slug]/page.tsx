@@ -14,6 +14,7 @@ import { ListingImage } from "@/components/ListingImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
+import { RelatedTours } from "@/components/RelatedTours";
 import { QuickInfoRow, type QuickInfoItem } from "@/components/QuickInfoRow";
 import type { PricingConfig } from "@/lib/pricing";
 
@@ -54,6 +55,7 @@ export default async function TourDetailPage({
   const locale = params.locale as Locale;
   const tour = await getTourBySlug(params.slug);
   if (!tour) notFound(); // real 404 — no fallback to homepage content
+  const allTours = await getAllTours();
 
   const itinerary = tour!.itinerary?.[locale] ?? [];
   const included = tour!.included?.[locale] ?? [];
@@ -204,6 +206,8 @@ export default async function TourDetailPage({
           </div>
         </aside>
       </div>
+
+      <RelatedTours current={tour!} all={allTours} locale={locale} />
 
       <Link
         href={`/${locale}/tours`}

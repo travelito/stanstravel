@@ -16,6 +16,8 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroCta: "Смотреть туры",
     toursTitle: "Туры по городам",
     toursListHeading: "Туры",
+    relatedToursTitle: "Другие туры",
+    relatedExcursionsIn: "Другие экскурсии в",
     toursMetaDescription:
       "Многодневные туры по Узбекистану на скоростных поездах: маршруты по Самарканду, Бухаре и Хиве.",
     excursionsMetaDescription:
@@ -114,6 +116,8 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroCta: "Browse tours",
     toursTitle: "Tours by City",
     toursListHeading: "Tours",
+    relatedToursTitle: "Other tours",
+    relatedExcursionsIn: "More excursions in",
     toursMetaDescription:
       "Multi-day tours across Uzbekistan by high-speed train: routes through Samarkand, Bukhara and Khiva.",
     excursionsMetaDescription:
