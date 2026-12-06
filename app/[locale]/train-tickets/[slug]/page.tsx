@@ -7,6 +7,7 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTrainTickets, getTrainTicketBySlug } from "@/lib/data/train-tickets";
+import { ReviewsSection } from "@/components/ReviewsSection";
 
 export async function generateStaticParams() {
   const tickets = await getAllTrainTickets();
@@ -86,6 +87,8 @@ export default async function TrainTicketDetailPage({
           )}
         </div>
       )}
+      <ReviewsSection locale={locale} listingType="train_ticket" slug={ticket!.slug} />
+
       <Link
         href={`/${locale}/train-tickets`}
         className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"

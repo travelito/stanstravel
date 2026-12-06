@@ -15,6 +15,7 @@ import { PhotoGallery } from "@/components/PhotoGallery";
 import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
 import { RelatedTours } from "@/components/RelatedTours";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { QuickInfoRow, type QuickInfoItem } from "@/components/QuickInfoRow";
 import type { PricingConfig } from "@/lib/pricing";
 
@@ -206,6 +207,8 @@ export default async function TourDetailPage({
           </div>
         </aside>
       </div>
+
+      <ReviewsSection locale={locale} listingType="tour" slug={tour!.slug} />
 
       <RelatedTours current={tour!} all={allTours} locale={locale} />
 

@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { locales } from "@/lib/locales";
 import { notifyIndexNow } from "@/lib/indexnow";
+import { listingTypeToSection, type ReviewListingType } from "@/lib/reviews";
 
 // Public pages of one section (the list and, if given, the changed page),
 // in every language. Sent to IndexNow so Bing and Yandex hear about changes.
@@ -75,4 +76,28 @@ export async function revalidateTrainTicketPaths(slug?: string, notify = true) {
   if (slug) revalidatePath(`/admin/train-tickets/${slug}`);
 
   if (notify) await notifyIndexNow(sectionUrls("train-tickets", slug));
+}
+
+// Reviews: the review's own page (if it is tied to a listing), the /reviews
+// list and the admin screens. `notify` only when a review goes live.
+export async function revalidateReviewPaths(
+  listing?: { type: ReviewListingType | null; slug: string | null },
+  reviewId?: string,
+  notify = false
+) {
+  const urls: string[] = [];
+  for (const locale of locales) {
+    revalidatePath(`/${locale}/reviews`);
+    urls.push(`/${locale}/reviews`);
+    if (listing?.type && listing.slug) {
+      const section = listingTypeToSection(listing.type);
+      revalidatePath(`/${locale}/${section}/${listing.slug}`);
+      urls.push(`/${locale}/${section}/${listing.slug}`);
+    }
+  }
+  revalidatePath("/admin");
+  revalidatePath("/admin/reviews");
+  if (reviewId) revalidatePath(`/admin/reviews/${reviewId}`);
+
+  if (notify) await notifyIndexNow(urls);
 }

@@ -15,6 +15,7 @@ import { ListingImage } from "@/components/ListingImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
+import { ReviewsSection } from "@/components/ReviewsSection";
 import { RelatedExcursions } from "@/components/RelatedExcursions";
 import { QuickInfoRow, type QuickInfoItem } from "@/components/QuickInfoRow";
 import type { PricingConfig } from "@/lib/pricing";
@@ -217,6 +218,8 @@ export default async function ExcursionDetailPage({
           </div>
         </aside>
       </div>
+
+      <ReviewsSection locale={locale} listingType="excursion" slug={excursion!.slug} />
 
       <RelatedExcursions current={excursion!} all={allExcursions} locale={locale} />
 

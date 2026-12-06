@@ -42,6 +42,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
     });
     entries.push({
+      url: `${siteUrl}/${locale}/reviews`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+    });
+    entries.push({
       url: `${siteUrl}/${locale}/about`,
       lastModified: new Date(),
       changeFrequency: "monthly",

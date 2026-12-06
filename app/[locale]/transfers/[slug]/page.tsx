@@ -8,6 +8,7 @@ import { t } from "@/lib/dictionary";
 import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTransfers, getTransferBySlug } from "@/lib/data/transfers";
 import { ListingImage } from "@/components/ListingImage";
+import { ReviewsSection } from "@/components/ReviewsSection";
 
 export async function generateStaticParams() {
   const transfers = await getAllTransfers();
@@ -104,6 +105,8 @@ export default async function TransferDetailPage({
           )}
         </div>
       )}
+      <ReviewsSection locale={locale} listingType="transfer" slug={transfer!.slug} />
+
       <Link
         href={`/${locale}/transfers`}
         className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"
