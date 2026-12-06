@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageUrl, tripNode } from "@/lib/schema";
 import { Clock, User, Users, Languages, Car, Check, X } from "lucide-react";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
@@ -76,20 +78,24 @@ export default async function TourDetailPage({
     tourPaceQuickInfoItem(tour!.tourPace, locale),
   ].filter((item): item is QuickInfoItem => item !== null);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TouristTrip",
-    name: tour!.title[locale],
-    description: tour!.summary[locale],
-    touristType: "Sightseeing",
-  };
+  const jsonLd = graph(
+    tripNode({
+      locale,
+      path: `/tours/${tour!.slug}`,
+      name: tour!.title[locale],
+      description: tour!.summary[locale],
+      images: tour!.photos.map((p) => p.full),
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "navTours"), url: pageUrl(locale, "/tours") },
+      { name: tour!.title[locale], url: pageUrl(locale, `/tours/${tour!.slug}`) },
+    ]),
+  );
 
   return (
     <article className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">

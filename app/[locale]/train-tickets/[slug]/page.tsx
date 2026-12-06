@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageUrl, trainTripNode } from "@/lib/schema";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
@@ -37,19 +39,24 @@ export default async function TrainTicketDetailPage({
   const ticket = await getTrainTicketBySlug(params.slug);
   if (!ticket) notFound();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TrainTrip",
-    name: ticket!.title[locale],
-    provider: { "@type": "Organization", name: ticket!.train },
-  };
+  const jsonLd = graph(
+    trainTripNode({
+      locale,
+      path: `/train-tickets/${ticket!.slug}`,
+      name: ticket!.title[locale],
+      description: ticket!.summary[locale],
+      train: ticket!.train,
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "navTrainTickets"), url: pageUrl(locale, "/train-tickets") },
+      { name: ticket!.title[locale], url: pageUrl(locale, `/train-tickets/${ticket!.slug}`) },
+    ]),
+  );
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}

@@ -9,6 +9,8 @@ import { TourCard } from "@/components/TourCard";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
 import { CityMap } from "@/components/CityMap";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { graph, organizationNode, websiteNode } from "@/lib/schema";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -46,19 +48,11 @@ export default async function HomePage({
 
   const excursionsByCity = groupExcursionsByCity(excursions, locale);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    name: t(locale, "siteName"),
-    description: t(locale, "heroSubtitle"),
-  };
+  const jsonLd = graph(organizationNode(locale), websiteNode(locale));
 
   return (
     <div className="mx-auto max-w-7xl px-6">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
 
       <section className="pt-10 pb-8 flex flex-col items-center text-center gap-4">
         <h1 className="font-display text-3xl sm:text-4xl max-w-2xl">{t(locale, "heroTitle")}</h1>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbNode, graph, pageUrl, transferNode } from "@/lib/schema";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
@@ -45,8 +47,26 @@ export default async function TransferDetailPage({
   const transfer = await getTransferBySlug(params.slug);
   if (!transfer) notFound();
 
+  const jsonLd = graph(
+    transferNode({
+      locale,
+      path: `/transfers/${transfer!.slug}`,
+      name: transfer!.title[locale],
+      description: transfer!.summary[locale],
+      image: transfer!.photos[0]?.full,
+      fromCity: transfer!.fromCity,
+      toCity: transfer!.toCity,
+    }),
+    breadcrumbNode([
+      { name: t(locale, "navHome"), url: pageUrl(locale) },
+      { name: t(locale, "navTransfers"), url: pageUrl(locale, "/transfers") },
+      { name: transfer!.title[locale], url: pageUrl(locale, `/transfers/${transfer!.slug}`) },
+    ]),
+  );
+
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
+      <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
