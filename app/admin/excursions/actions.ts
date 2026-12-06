@@ -94,7 +94,7 @@ export async function createExcursion(formData: FormData) {
     redirect(`/admin/excursions/new?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateExcursionPaths(slug);
+  await revalidateExcursionPaths(slug);
   redirect(`/admin/excursions/${slug}`);
 }
 
@@ -115,7 +115,7 @@ export async function updateExcursion(formData: FormData) {
     redirect(`/admin/excursions/${slug}?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateExcursionPaths(slug);
+  await revalidateExcursionPaths(slug);
   redirect("/admin/excursions");
 }
 
@@ -124,6 +124,6 @@ export async function deleteExcursion(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("excursions").delete().eq("slug", slug);
 
-  revalidateExcursionPaths(slug);
+  await revalidateExcursionPaths(slug);
   redirect("/admin/excursions");
 }

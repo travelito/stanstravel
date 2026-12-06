@@ -25,7 +25,7 @@ export async function createTrainTicket(formData: FormData) {
     redirect(`/admin/train-tickets/new?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTrainTicketPaths(slug);
+  await revalidateTrainTicketPaths(slug);
   redirect(`/admin/train-tickets/${slug}`);
 }
 
@@ -41,7 +41,7 @@ export async function updateTrainTicket(formData: FormData) {
     redirect(`/admin/train-tickets/${slug}?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTrainTicketPaths(slug);
+  await revalidateTrainTicketPaths(slug);
   redirect("/admin/train-tickets");
 }
 
@@ -50,6 +50,6 @@ export async function deleteTrainTicket(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("train_tickets").delete().eq("slug", slug);
 
-  revalidateTrainTicketPaths(slug);
+  await revalidateTrainTicketPaths(slug);
   redirect("/admin/train-tickets");
 }

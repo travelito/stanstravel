@@ -25,7 +25,7 @@ export async function createTransfer(formData: FormData) {
     redirect(`/admin/transfers/new?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTransferPaths(slug);
+  await revalidateTransferPaths(slug);
   redirect(`/admin/transfers/${slug}`);
 }
 
@@ -41,7 +41,7 @@ export async function updateTransfer(formData: FormData) {
     redirect(`/admin/transfers/${slug}?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTransferPaths(slug);
+  await revalidateTransferPaths(slug);
   redirect("/admin/transfers");
 }
 
@@ -50,6 +50,6 @@ export async function deleteTransfer(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("transfers").delete().eq("slug", slug);
 
-  revalidateTransferPaths(slug);
+  await revalidateTransferPaths(slug);
   redirect("/admin/transfers");
 }

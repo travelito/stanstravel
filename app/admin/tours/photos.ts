@@ -10,7 +10,7 @@ export async function addTourPhoto(slug: string, photo: Photo): Promise<{ error?
 
   if (error) return { error: error.message };
 
-  revalidateTourPaths(slug);
+  revalidateTourPaths(slug, false);
   return {};
 }
 
@@ -29,7 +29,7 @@ export async function removeTourPhoto(slug: string, index: number): Promise<{ er
   const { error } = await supabase.rpc("remove_tour_photo", { p_slug: slug, p_index: index });
   if (error) return { error: error.message };
 
-  revalidateTourPaths(slug);
+  revalidateTourPaths(slug, false);
   return {};
 }
 
@@ -38,6 +38,6 @@ export async function reorderTourPhoto(slug: string, from: number, to: number): 
   const { error } = await supabase.rpc("reorder_tour_photo", { p_slug: slug, p_from: from, p_to: to });
   if (error) return { error: error.message };
 
-  revalidateTourPaths(slug);
+  revalidateTourPaths(slug, false);
   return {};
 }

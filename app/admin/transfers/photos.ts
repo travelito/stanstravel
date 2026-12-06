@@ -10,7 +10,7 @@ export async function addTransferPhoto(slug: string, photo: Photo): Promise<{ er
 
   if (error) return { error: error.message };
 
-  revalidateTransferPaths(slug);
+  revalidateTransferPaths(slug, false);
   return {};
 }
 
@@ -29,7 +29,7 @@ export async function removeTransferPhoto(slug: string, index: number): Promise<
   const { error } = await supabase.rpc("remove_transfer_photo", { p_slug: slug, p_index: index });
   if (error) return { error: error.message };
 
-  revalidateTransferPaths(slug);
+  revalidateTransferPaths(slug, false);
   return {};
 }
 
@@ -38,6 +38,6 @@ export async function reorderTransferPhoto(slug: string, from: number, to: numbe
   const { error } = await supabase.rpc("reorder_transfer_photo", { p_slug: slug, p_from: from, p_to: to });
   if (error) return { error: error.message };
 
-  revalidateTransferPaths(slug);
+  revalidateTransferPaths(slug, false);
   return {};
 }

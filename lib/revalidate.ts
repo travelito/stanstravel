@@ -1,7 +1,19 @@
 import { revalidatePath } from "next/cache";
 import { locales } from "@/lib/locales";
+import { notifyIndexNow } from "@/lib/indexnow";
 
-export function revalidateTourPaths(slug?: string) {
+// Public pages of one section (the list and, if given, the changed page),
+// in every language. Sent to IndexNow so Bing and Yandex hear about changes.
+function sectionUrls(section: string, slug?: string): string[] {
+  return locales.flatMap((locale) => [
+    `/${locale}/${section}`,
+    ...(slug ? [`/${locale}/${section}/${slug}`] : []),
+  ]);
+}
+
+// `notify` is false for photo-only edits, so that uploading several photos
+// does not send a ping for every one of them.
+export async function revalidateTourPaths(slug?: string, notify = true) {
   revalidatePath("/");
   for (const locale of locales) {
     revalidatePath(`/${locale}`);
@@ -16,9 +28,11 @@ export function revalidateTourPaths(slug?: string) {
   // into it, even though the DB write already succeeded.
   revalidatePath("/admin/tours");
   if (slug) revalidatePath(`/admin/tours/${slug}`);
+
+  if (notify) await notifyIndexNow(sectionUrls("tours", slug));
 }
 
-export function revalidateExcursionPaths(slug?: string) {
+export async function revalidateExcursionPaths(slug?: string, notify = true) {
   revalidatePath("/");
   for (const locale of locales) {
     revalidatePath(`/${locale}`);
@@ -29,9 +43,11 @@ export function revalidateExcursionPaths(slug?: string) {
 
   revalidatePath("/admin/excursions");
   if (slug) revalidatePath(`/admin/excursions/${slug}`);
+
+  if (notify) await notifyIndexNow(sectionUrls("excursions", slug));
 }
 
-export function revalidateTransferPaths(slug?: string) {
+export async function revalidateTransferPaths(slug?: string, notify = true) {
   revalidatePath("/");
   for (const locale of locales) {
     revalidatePath(`/${locale}`);
@@ -42,9 +58,11 @@ export function revalidateTransferPaths(slug?: string) {
 
   revalidatePath("/admin/transfers");
   if (slug) revalidatePath(`/admin/transfers/${slug}`);
+
+  if (notify) await notifyIndexNow(sectionUrls("transfers", slug));
 }
 
-export function revalidateTrainTicketPaths(slug?: string) {
+export async function revalidateTrainTicketPaths(slug?: string, notify = true) {
   revalidatePath("/");
   for (const locale of locales) {
     revalidatePath(`/${locale}`);
@@ -55,4 +73,6 @@ export function revalidateTrainTicketPaths(slug?: string) {
 
   revalidatePath("/admin/train-tickets");
   if (slug) revalidatePath(`/admin/train-tickets/${slug}`);
+
+  if (notify) await notifyIndexNow(sectionUrls("train-tickets", slug));
 }

@@ -102,7 +102,7 @@ export async function createTour(formData: FormData) {
     redirect(`/admin/tours/new?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTourPaths(slug);
+  await revalidateTourPaths(slug);
   redirect(`/admin/tours/${slug}`);
 }
 
@@ -123,7 +123,7 @@ export async function updateTour(formData: FormData) {
     redirect(`/admin/tours/${slug}?error=${encodeURIComponent(error.message)}`);
   }
 
-  revalidateTourPaths(slug);
+  await revalidateTourPaths(slug);
   redirect("/admin/tours");
 }
 
@@ -132,6 +132,6 @@ export async function deleteTour(formData: FormData) {
   const supabase = await createClient();
   await supabase.from("tours").delete().eq("slug", slug);
 
-  revalidateTourPaths(slug);
+  await revalidateTourPaths(slug);
   redirect("/admin/tours");
 }
