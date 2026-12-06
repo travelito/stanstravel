@@ -10,6 +10,7 @@
 - Код: GitHub `travelito/stanstravel`, ветка `main`. **Пуш в main = автоматический деплой на Vercel.**
 - Домен stanstravel.com (GoDaddy), хостинг Vercel.
 - База: Supabase, проект «stanstravel» (ref `cirffykiwcfmgaavvlgj`). Таблицы: `tours`, `excursions`, `transfers`, `train_tickets`.
+- **Работа с базой через MCP:** использовать только сервер `supabase-stanstravel` и только проект `cirffykiwcfmgaavvlgj`. Общий сервер «Supabase» подключён к другому аккаунту (транспорт-хаб) — в этом проекте его не использовать. Если нужный проект не виден — остановиться и спросить владельца.
 - Фото: Supabase Storage, бакет `listing-photos`.
 - Ключи только в `.env.local` (он в `.gitignore`, в git не отслеживается). Никогда не вписывать ключи в файлы и не коммитить.
 - Админка: `/admin` (вход через Supabase Auth, защита в `middleware.ts`).
