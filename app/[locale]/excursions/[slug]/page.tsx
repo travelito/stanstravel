@@ -102,7 +102,7 @@ export default async function ExcursionDetailPage({
   return (
     <article className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
@@ -225,7 +225,7 @@ export default async function ExcursionDetailPage({
 
       <Link
         href={`/${locale}/excursions`}
-        className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"
+        className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm"
       >
         ← {t(locale, "backToExcursions")}
       </Link>
