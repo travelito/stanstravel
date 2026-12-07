@@ -24,9 +24,13 @@ function makeToken() {
 export function PhotoMigrationClient({
   records,
   enabled,
+  skippedRecords,
+  legacyImageRows,
 }: {
   records: PhotoMigrationRecord[];
   enabled: boolean;
+  skippedRecords: number;
+  legacyImageRows: number;
 }) {
   const [running, setRunning] = useState(false);
   const [completed, setCompleted] = useState(0);
@@ -46,8 +50,8 @@ export function PhotoMigrationClient({
       }
 
       const sourceBlob = await response.blob();
-      const sourceFile = new File([sourceBlob], "source-image", {
-        type: sourceBlob.type || "image/webp",
+      const sourceFile = new File([sourceBlob], "source-image.webp", {
+        type: sourceBlob.type.startsWith("image/") ? sourceBlob.type : "image/webp",
       });
       const variants = await processImageVariants(sourceFile, SPECS);
       const token = makeToken();
@@ -122,6 +126,15 @@ export function PhotoMigrationClient({
           <p className="mt-1 font-mono text-2xl">20 / 60 / 100 KB</p>
         </div>
       </div>
+
+      {(skippedRecords > 0 || legacyImageRows > 0) && (
+        <div className="rounded-md border border-clay/30 p-4 text-sm">
+          <p className="font-medium">Нужна отдельная проверка</p>
+          <p className="mt-1 text-ink/70">
+            Записей с нестандартной структурой массива фотографий: {skippedRecords}. Записей только с legacy-полем image: {legacyImageRows}. Они не включены в пакетную обработку, чтобы не повредить существующие ссылки.
+          </p>
+        </div>
+      )}
 
       {!enabled && (
         <div className="rounded-md border border-ink/15 bg-ink/[0.03] p-4 text-sm">
