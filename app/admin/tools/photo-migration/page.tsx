@@ -16,7 +16,12 @@ export default async function PhotoMigrationPage() {
         </p>
       </div>
 
-      <PhotoMigrationClient records={inventory.records} enabled={inventory.enabled} />
+      <PhotoMigrationClient
+        records={inventory.records}
+        enabled={inventory.enabled}
+        skippedRecords={inventory.skippedRecords}
+        legacyImageRows={inventory.legacyImageRows}
+      />
 
       <div className="border-t border-ink/10 pt-4 text-xs leading-5 text-ink/50">
         Старые файлы намеренно сохраняются. Удаление старых и неиспользуемых объектов — отдельная операция после проверки всех страниц и резервной копии.
