@@ -32,23 +32,36 @@ function isPhoto(value: unknown): value is Photo {
 export async function getPhotoMigrationInventory(): Promise<{
   enabled: boolean;
   records: PhotoMigrationRecord[];
+  skippedRecords: number;
+  legacyImageRows: number;
 }> {
   const supabase = await requireAdmin();
   const records: PhotoMigrationRecord[] = [];
+  let skippedRecords = 0;
+  let legacyImageRows = 0;
 
   for (const entity of ["tours", "excursions", "transfers"] as const) {
-    const { data, error } = await supabase.from(entity).select("slug,photos");
+    const { data, error } = await supabase.from(entity).select("slug,photos,image");
     if (error) throw new Error("Не удалось прочитать " + entity + ": " + error.message);
 
     for (const row of data ?? []) {
-      const photos = Array.isArray(row.photos) ? row.photos.filter(isPhoto) : [];
-      if (photos.length) records.push({ entity, slug: row.slug, photos });
+      if (Array.isArray(row.photos)) {
+        if (row.photos.some((photo: unknown) => !isPhoto(photo))) {
+          skippedRecords += 1;
+          continue;
+        }
+        if (row.photos.length) records.push({ entity, slug: row.slug, photos: row.photos });
+      } else if (row.image) {
+        legacyImageRows += 1;
+      }
     }
   }
 
   return {
     enabled: process.env.PHOTO_MIGRATION_ENABLED === "true",
     records,
+    skippedRecords,
+    legacyImageRows,
   };
 }
 
@@ -64,7 +77,7 @@ export async function replacePhotoMigrationRecord(
   if (!slug || slug.length > 180 || !Array.isArray(expectedPhotos) || !Array.isArray(nextPhotos)) {
     return { error: "Некорректные данные миграции." };
   }
-  if (expectedPhotos.length !== nextPhotos.length || nextPhotos.some((photo) => !isPhoto(photo))) {
+  if (expectedPhotos.some((photo) => !isPhoto(photo)) || expectedPhotos.length !== nextPhotos.length || nextPhotos.some((photo) => !isPhoto(photo))) {
     return { error: "Новая структура фотографий не прошла проверку." };
   }
   if (nextPhotos.some((photo) => !["thumb", "medium", "full"].every((key) =>
@@ -78,7 +91,7 @@ export async function replacePhotoMigrationRecord(
     .from(entity)
     .update({ photos: nextPhotos })
     .eq("slug", slug)
-    .eq("photos", expectedPhotos)
+    .filter("photos", "eq", JSON.stringify(expectedPhotos))
     .select("slug")
     .maybeSingle();
 
