@@ -46,6 +46,8 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
       name: ticket.title[locale],
       description,
       train: ticket.train,
+      fromCity: ticket.fromCity,
+      toCity: ticket.toCity,
     }),
     breadcrumbNode([
       { name: t(locale, "navHome"), url: pageUrl(locale) },
