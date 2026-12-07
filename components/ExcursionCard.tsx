@@ -23,6 +23,7 @@ export function ExcursionCard({
       duration={formatHours(excursion.durationHours, locale)}
       fromLabel={t(locale, "fromPrice")}
       price={excursion.priceUsd}
+      priceUnit={t(locale, excursion.pricingModel === "per_person" ? "perPerson" : "perGroup")}
       priority={priority}
     />
   );
