@@ -114,6 +114,8 @@ export function trainTripNode(input: {
   name: string;
   description: string;
   train: string;
+  fromCity: string;
+  toCity: string;
 }) {
   const url = pageUrl(input.locale, input.path);
   return {
@@ -122,7 +124,9 @@ export function trainTripNode(input: {
     name: input.name,
     description: input.description,
     url,
-    provider: { "@type": "Organization", name: input.train },
+    trainName: input.train,
+    departureStation: { "@type": "TrainStation", name: input.fromCity },
+    arrivalStation: { "@type": "TrainStation", name: input.toCity },
   };
 }
 
