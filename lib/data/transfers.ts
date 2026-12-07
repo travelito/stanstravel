@@ -53,10 +53,9 @@ export async function getAllTransfers(): Promise<Transfer[]> {
     .select("*")
     .order("from_city", { ascending: true });
 
-  if (error) {
-    console.error("getAllTransfers failed:", error.message);
-    return [];
-  }
+  // A database failure must not look like "no records": throwing makes the build
+  // or page refresh fail, so the last good version of the site stays online.
+  if (error) throw new Error(`getAllTransfers failed: ${error.message}`);
   return (data as TransferRow[]).map(rowToTransfer);
 }
 
@@ -67,9 +66,8 @@ export async function getTransferBySlug(slug: string): Promise<Transfer | undefi
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) {
-    if (error) console.error("getTransferBySlug failed:", error.message);
-    return undefined;
-  }
+  // Only a successful query with no row means "not found" (404).
+  if (error) throw new Error(`getTransferBySlug failed: ${error.message}`);
+  if (!data) return undefined;
   return rowToTransfer(data as TransferRow);
 }

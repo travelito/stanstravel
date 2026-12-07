@@ -49,10 +49,9 @@ export async function getAllTrainTickets(): Promise<TrainTicket[]> {
     .select("*")
     .order("from_city", { ascending: true });
 
-  if (error) {
-    console.error("getAllTrainTickets failed:", error.message);
-    return [];
-  }
+  // A database failure must not look like "no records": throwing makes the build
+  // or page refresh fail, so the last good version of the site stays online.
+  if (error) throw new Error(`getAllTrainTickets failed: ${error.message}`);
   return (data as TrainTicketRow[]).map(rowToTrainTicket);
 }
 
@@ -63,9 +62,8 @@ export async function getTrainTicketBySlug(slug: string): Promise<TrainTicket | 
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) {
-    if (error) console.error("getTrainTicketBySlug failed:", error.message);
-    return undefined;
-  }
+  // Only a successful query with no row means "not found" (404).
+  if (error) throw new Error(`getTrainTicketBySlug failed: ${error.message}`);
+  if (!data) return undefined;
   return rowToTrainTicket(data as TrainTicketRow);
 }

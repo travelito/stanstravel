@@ -88,10 +88,9 @@ export async function getAllTours(): Promise<Tour[]> {
     .select("*")
     .order("city", { ascending: true });
 
-  if (error) {
-    console.error("getAllTours failed:", error.message);
-    return [];
-  }
+  // A database failure must not look like "no records": throwing makes the build
+  // or page refresh fail, so the last good version of the site stays online.
+  if (error) throw new Error(`getAllTours failed: ${error.message}`);
   return (data as TourRow[]).map(rowToTour);
 }
 
@@ -102,9 +101,8 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) {
-    if (error) console.error("getTourBySlug failed:", error.message);
-    return undefined;
-  }
+  // Only a successful query with no row means "not found" (404).
+  if (error) throw new Error(`getTourBySlug failed: ${error.message}`);
+  if (!data) return undefined;
   return rowToTour(data as TourRow);
 }

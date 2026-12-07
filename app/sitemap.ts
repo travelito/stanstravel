@@ -15,40 +15,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const allTrainTickets = await getAllTrainTickets();
 
   for (const locale of locales) {
-    // Static routes
+    // Static routes: no lastModified, their real edit date is not tracked.
     entries.push({
       url: `${siteUrl}/${locale}`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/tours`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/excursions`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/transfers`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/train-tickets`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/reviews`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
     });
     entries.push({
       url: `${siteUrl}/${locale}/about`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
     });
 

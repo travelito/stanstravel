@@ -81,10 +81,9 @@ export async function getAllExcursions(): Promise<Excursion[]> {
     .select("*")
     .order("city", { ascending: true });
 
-  if (error) {
-    console.error("getAllExcursions failed:", error.message);
-    return [];
-  }
+  // A database failure must not look like "no records": throwing makes the build
+  // or page refresh fail, so the last good version of the site stays online.
+  if (error) throw new Error(`getAllExcursions failed: ${error.message}`);
   return (data as ExcursionRow[]).map(rowToExcursion);
 }
 
@@ -118,9 +117,8 @@ export async function getExcursionBySlug(
     .eq("slug", slug)
     .maybeSingle();
 
-  if (error || !data) {
-    if (error) console.error("getExcursionBySlug failed:", error.message);
-    return undefined;
-  }
+  // Only a successful query with no row means "not found" (404).
+  if (error) throw new Error(`getExcursionBySlug failed: ${error.message}`);
+  if (!data) return undefined;
   return rowToExcursion(data as ExcursionRow);
 }
