@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/supabase-server";
+import { isAdminUserId } from "@/lib/admin";
 import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -13,9 +15,14 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const email = (data?.claims as { email?: string } | undefined)?.email;
+  const claims = data?.claims as { sub?: string; email?: string } | undefined;
 
-  // Number of reviews waiting for approval, shown next to "Отзывы" in the menu.
+  if (!isAdminUserId(claims?.sub)) {
+    redirect("/admin/login?error=У этой учётной записи нет прав администратора");
+  }
+
+  const email = claims?.email;
+
   let pendingReviews = 0;
   if (email) {
     const { count } = await supabase
@@ -43,7 +50,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             )}
           </div>
         </header>
-        {email && <AdminNav pendingReviews={pendingReviews} />}
+        <AdminNav pendingReviews={pendingReviews} />
         <main className="flex-1">{children}</main>
       </body>
     </html>
