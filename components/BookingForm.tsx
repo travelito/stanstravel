@@ -124,7 +124,14 @@ export function BookingForm({
                 }`}
               >
                 <td className="rounded-l-md py-2.5 pl-2">
-                  {tier.from === tier.to ? tier.from : `${tier.from}–${tier.to}`}
+                  <button
+                    type="button"
+                    onClick={() => setTravelers(tier.from)}
+                    aria-pressed={i === activeTierIndex}
+                    className="block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turquoise focus-visible:ring-offset-2"
+                  >
+                    {tier.from === tier.to ? tier.from : `${tier.from}–${tier.to}`}
+                  </button>
                 </td>
                 <td className="py-2.5 text-right">${formatPrice(tier.price)}</td>
                 <td className="rounded-r-md py-2.5 pr-2 text-right">${formatPrice(tier.price / tier.from)}</td>
@@ -187,7 +194,7 @@ export function BookingForm({
             <button
               type="button"
               onClick={() => setTravelers((n) => Math.max(1, n - 1))}
-              aria-label="−"
+              aria-label={t(locale, "bookingDecreaseTravelers")}
               className="flex h-8 w-8 items-center justify-center justify-self-start rounded-md text-ink/70 hover:text-turquoise transition-colors"
             >
               −
@@ -197,7 +204,7 @@ export function BookingForm({
               type="button"
               onClick={() => setTravelers((n) => Math.min(maxCount, n + 1))}
               disabled={travelers >= maxCount}
-              aria-label="+"
+              aria-label={t(locale, "bookingIncreaseTravelers")}
               className="flex h-8 w-8 items-center justify-center justify-self-end rounded-md text-ink/70 hover:text-turquoise transition-colors disabled:opacity-30 disabled:hover:text-ink/70"
             >
               +
