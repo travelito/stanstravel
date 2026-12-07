@@ -55,7 +55,7 @@ export default async function HomePage({
       <JsonLd data={jsonLd} />
 
       <section className="pt-10 pb-8 flex flex-col items-center text-center gap-4">
-        <h1 className="font-display text-3xl sm:text-4xl max-w-2xl">{t(locale, "heroTitle")}</h1>
+        <h1 className="page-title max-w-2xl">{t(locale, "heroTitle")}</h1>
         <Link
           href={`/${locale}/tours`}
           className="inline-block bg-indigo text-plaster px-6 py-3 rounded-md font-body hover:bg-turquoise transition-colors"
