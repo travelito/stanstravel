@@ -43,7 +43,6 @@ export function ReviewPhotoPicker({
   const [items, setItems] = useState<Item[]>([]);
   const [limitMsg, setLimitMsg] = useState(false);
   const itemsRef = useRef<Item[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return () => {
@@ -133,7 +132,6 @@ export function ReviewPhotoPicker({
       )}
       <div>
         <input
-          ref={inputRef}
           type="file"
           accept="image/*"
           multiple
