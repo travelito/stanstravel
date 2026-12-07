@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Star } from "lucide-react";
 import type { Locale } from "@/lib/locales";
@@ -33,7 +33,6 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const openedAt = useRef(Date.now());
 
   if (done) {
     return (
@@ -59,8 +58,8 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
     if (!consent) return setError(t(locale, "reviewErrConsent"));
     if (busy) return setError(t(locale, "reviewErrBusy"));
 
-    // Bots: a filled hidden field or an instant submit. Pretend it worked.
-    if (String(fd.get("website") ?? "") !== "" || Date.now() - openedAt.current < 4000) {
+    // Bots that fill the hidden honeypot receive a silent fake success.
+    if (String(fd.get("website") ?? "") !== "") {
       setDone(true);
       return;
     }
