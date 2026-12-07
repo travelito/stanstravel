@@ -47,7 +47,8 @@ export async function getPhotoMigrationInventory(): Promise<{
   let alreadyMigratedRecords = 0;
 
   for (const entity of ["tours", "excursions", "transfers"] as const) {
-    const { data, error } = await supabase.from(entity).select("slug,photos,image");
+    const selection = entity === "transfers" ? "slug,photos" : "slug,photos,image";
+    const { data, error } = await supabase.from(entity).select(selection);
     if (error) throw new Error("Не удалось прочитать " + entity + ": " + error.message);
 
     for (const row of data ?? []) {
@@ -62,7 +63,7 @@ export async function getPhotoMigrationInventory(): Promise<{
           continue;
         }
         records.push({ entity, slug: row.slug, photos });
-      } else if (row.image) {
+      } else if ("image" in row && row.image) {
         legacyImageRows += 1;
       }
     }
