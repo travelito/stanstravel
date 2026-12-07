@@ -162,6 +162,29 @@ export function pageNode(input: {
   };
 }
 
+// FAQ structured data mirrors the questions and answers rendered on the page.
+export function faqPageNode(input: {
+  locale: Locale;
+  path: string;
+  items: { question: string; answer: string }[];
+}) {
+  const url = pageUrl(input.locale, input.path);
+  return {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    url,
+    inLanguage: langTag[input.locale],
+    mainEntity: input.items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
 // Wraps nodes into a single JSON-LD document.
 export function graph(...nodes: object[]) {
   return { "@context": "https://schema.org", "@graph": nodes };
