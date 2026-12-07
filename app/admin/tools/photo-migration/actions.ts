@@ -34,23 +34,30 @@ export async function getPhotoMigrationInventory(): Promise<{
   records: PhotoMigrationRecord[];
   skippedRecords: number;
   legacyImageRows: number;
+  alreadyMigratedRecords: number;
 }> {
   const supabase = await requireAdmin();
   const records: PhotoMigrationRecord[] = [];
   let skippedRecords = 0;
   let legacyImageRows = 0;
+  let alreadyMigratedRecords = 0;
 
   for (const entity of ["tours", "excursions", "transfers"] as const) {
     const { data, error } = await supabase.from(entity).select("slug,photos,image");
     if (error) throw new Error("Не удалось прочитать " + entity + ": " + error.message);
 
     for (const row of data ?? []) {
-      if (Array.isArray(row.photos)) {
+      if (Array.isArray(row.photos) && row.photos.length > 0) {
         if (row.photos.some((photo: unknown) => !isPhoto(photo))) {
           skippedRecords += 1;
           continue;
         }
-        if (row.photos.length) records.push({ entity, slug: row.slug, photos: row.photos });
+        const photos = row.photos as Photo[];
+        if (photos.every((photo) => photo.full.startsWith("migration/" + entity + "/" + row.slug + "/"))) {
+          alreadyMigratedRecords += 1;
+          continue;
+        }
+        records.push({ entity, slug: row.slug, photos });
       } else if (row.image) {
         legacyImageRows += 1;
       }
@@ -62,6 +69,7 @@ export async function getPhotoMigrationInventory(): Promise<{
     records,
     skippedRecords,
     legacyImageRows,
+    alreadyMigratedRecords,
   };
 }
 
