@@ -74,7 +74,7 @@ export default async function TransferDetailPage({
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
@@ -94,7 +94,7 @@ export default async function TransferDetailPage({
         />
       </div>
 
-      <p className="font-mono text-xs text-turquoise uppercase tracking-wide mt-6">
+      <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide mt-6">
         {transfer.fromCity} → {transfer.toCity} · {transfer.transportType}
       </p>
       <h1 className="page-title mt-2">{transfer.title[locale]}</h1>
@@ -138,7 +138,7 @@ export default async function TransferDetailPage({
 
       <Link
         href={`/${locale}/transfers`}
-        className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"
+        className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm"
       >
         ← {t(locale, "transfersTitle")}
       </Link>
