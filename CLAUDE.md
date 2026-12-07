@@ -16,6 +16,8 @@
 - Админка: `/admin` (вход через Supabase Auth, защита в `middleware.ts`). Меню разделов под шапкой (`components/admin/AdminNav.tsx`: Главная, Туры, Экскурсии, Трансферы, Жд-билеты, Отзывы со счётчиком «на проверке», «Открыть сайт»; подключено в `app/admin/layout.tsx`), на страницах правки и создания ссылка «← Все …» (`components/admin/AdminBackLink.tsx`). Цена и время у трансферов и билетов необязательны: 0 или пусто = не показывать.
 - Яндекс: мета-тег верификации в `app/layout.tsx`, Метрика подключается через `NEXT_PUBLIC_YANDEX_METRIKA_ID`.
 
+- **Резервная копия** (раз в месяц): `node scripts/backup.mjs` складывает таблицы и фото в `../stanstravel-backups/<дата>` (вне git). Устройство базы: `supabase/migrations/` + `supabase/schema-extra.sql`; после новой миграции добавлять сюда её файл.
+
 ## 3. Как устроен код
 Next.js 14 (App Router), React 18, TypeScript, Tailwind, Supabase.
 
