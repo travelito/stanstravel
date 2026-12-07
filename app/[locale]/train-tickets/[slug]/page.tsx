@@ -73,23 +73,7 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
           {ticket.priceUsd > 0 && <span className="text-indigo font-semibold">{t(locale, "fromPrice")} ${ticket.priceUsd}</span>}
         </div>
       )}
-      {sections.length > 0 && (
-        <div className="mt-10 space-y-8">
-          {sections.map((section, index) => (
-            <section key={`${index}-${section.heading}`}>
-              <h2 className="font-display text-2xl mb-3">{section.heading}</h2>
-              <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.body}</p>
-              {section.subheading && (
-                <div className="mt-5">
-                  <h3 className="font-display text-xl mb-2">{section.subheading}</h3>
-                  {section.subbody && <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.subbody}</p>}
-                </div>
-              )}
-            </section>
-          ))}
-        </div>
-      )}
-      <div className="mt-10 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать билет на поезд" : "Book this train ticket"}>
+      <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать билет на поезд" : "Book this train ticket"}>
         <a
           href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${ticket.title[locale]}`)}`}
           target="_blank"
@@ -110,6 +94,22 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
         </a>
       </div>
 
+      {sections.length > 0 && (
+        <div className="mt-10 space-y-8">
+          {sections.map((section, index) => (
+            <section key={`${index}-${section.heading}`}>
+              <h2 className="font-display text-2xl mb-3">{section.heading}</h2>
+              <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.body}</p>
+              {section.subheading && (
+                <div className="mt-5">
+                  <h3 className="font-display text-xl mb-2">{section.subheading}</h3>
+                  {section.subbody && <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.subbody}</p>}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
       <ReviewsSection locale={locale} listingType="train_ticket" slug={ticket.slug} />
       <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm">
         ← {t(locale, "trainTicketsTitle")}
