@@ -117,7 +117,7 @@ export default async function TourDetailPage({
             <p className="font-mono text-sm font-semibold uppercase tracking-wide text-turquoise">
               {tour!.city}
             </p>
-            <h1 className="font-display text-xl sm:text-4xl font-semibold leading-tight text-ink mt-1">
+            <h1 className="page-title mt-1">
               {tour!.title[locale]}
             </h1>
             <div className="mt-3">
