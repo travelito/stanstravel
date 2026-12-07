@@ -16,24 +16,24 @@ export function Header({ locale }: { locale: Locale }) {
 
   return (
     <header className="relative z-50 border-b border-ink/10">
-      <div className="mx-auto max-w-7xl px-6 py-5 flex items-center justify-between">
+      <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between sm:px-6 sm:py-5">
         <Link
           href={`/${locale}`}
           className="-m-2 rounded-sm p-2 font-display text-xl font-semibold tracking-tight transition-colors hover:text-turquoise"
         >
           {t(locale, "siteName")}
         </Link>
-        <nav className="hidden sm:flex items-center gap-6 font-body text-sm">
+        <nav className="hidden lg:flex items-center gap-6 font-body text-sm">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href} className="hover:text-turquoise">
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <ShareButton label={t(locale, "share")} locale={locale} />
           <LanguageSwitcher currentLocale={locale} />
-          <MobileNav links={navLinks} />
+          <MobileNav links={navLinks} locale={locale} menuLabel={t(locale, "navMenu")} openLabel={t(locale, "navOpenMenu")} closeLabel={t(locale, "navCloseMenu")} />
         </div>
       </div>
     </header>
