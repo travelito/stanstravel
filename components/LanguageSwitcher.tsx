@@ -16,7 +16,7 @@ export function LanguageSwitcher({ currentLocale }: { currentLocale: Locale }) {
           <Link
             href={`/${locale}${path}`}
             aria-current={locale === currentLocale ? "true" : undefined}
-            className={`inline-flex items-center justify-center min-w-[44px] h-11 rounded-md hover:bg-ink/5 transition-colors ${
+            className={`inline-flex items-center justify-center min-w-[36px] h-11 sm:min-w-[44px] rounded-md hover:bg-ink/5 transition-colors ${
               locale === currentLocale
                 ? "text-indigo font-semibold"
                 : "text-ink/50 hover:text-ink"
