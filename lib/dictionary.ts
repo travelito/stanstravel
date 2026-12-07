@@ -9,6 +9,9 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     navTransfers: "Трансферы",
     navTrainTickets: "Жд-билеты",
     navAbout: "О нас",
+    navMenu: "Основная навигация",
+    navOpenMenu: "Открыть меню",
+    navCloseMenu: "Закрыть меню",
     navHome: "Главная",
     heroTitle: "Дорога, которой шли караваны",
     heroSubtitle:
@@ -177,6 +180,9 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     navTransfers: "Transfers",
     navTrainTickets: "Train Tickets",
     navAbout: "About",
+    navMenu: "Main navigation",
+    navOpenMenu: "Open menu",
+    navCloseMenu: "Close menu",
     navHome: "Home",
     heroTitle: "The road the caravans walked",
     heroSubtitle:
