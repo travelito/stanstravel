@@ -4,9 +4,11 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
+import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTrainTickets } from "@/lib/data/train-tickets";
 import { notFound } from "next/navigation";
+import { FAQSection } from "@/components/FAQSection";
+import { getFaqSection } from "@/lib/faqs";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -31,6 +33,8 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
   const locale = params.locale as Locale;
   const tickets = await getAllTrainTickets();
 
+  const faq = getFaqSection(locale, "trainTickets");
+
   const jsonLd = graph(
     pageNode({
       locale,
@@ -44,6 +48,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
       { name: t(locale, "navHome"), url: pageUrl(locale) },
       { name: t(locale, "trainTicketsTitle"), url: pageUrl(locale, "/train-tickets") },
     ]),
+    faqPageNode({ locale, path: "/train-tickets", items: faq.items }),
   );
 
   return (
@@ -88,6 +93,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
           {t(locale, "transfersTitle")}
         </Link>
       </p>
+      <FAQSection section={faq} />
     </div>
   );
 }
