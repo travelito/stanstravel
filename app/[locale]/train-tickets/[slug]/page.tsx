@@ -55,12 +55,12 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">{t(locale, "navHome")}</Link>{" "}/{" "}
         <Link href={`/${locale}/train-tickets`} className="hover:text-turquoise">{t(locale, "navTrainTickets")}</Link>{" "}
         / {ticket.title[locale]}
       </nav>
-      <p className="font-mono text-xs text-turquoise uppercase tracking-wide">
+      <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
         {ticket.fromCity} → {ticket.toCity} · {ticket.train}
       </p>
       <h1 className="page-title mt-2">{ticket.title[locale]}</h1>
@@ -88,7 +88,7 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
         </div>
       )}
       <ReviewsSection locale={locale} listingType="train_ticket" slug={ticket.slug} />
-      <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm">
+      <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm">
         ← {t(locale, "trainTicketsTitle")}
       </Link>
     </article>
