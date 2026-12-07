@@ -96,7 +96,7 @@ export async function processImageVariants(
   specs: readonly ImageVariantSpec[],
   maxInputBytes = 20 * 1024 * 1024
 ): Promise<Record<string, Blob>> {
-  if (!file.type.startsWith("image/") || file.type.split(";")[0] === "image/svg+xml" || /\\.svg$/i.test(file.name)) {
+  if (!file.type.startsWith("image/") || file.type.split(";")[0] === "image/svg+xml" || /\.svg$/i.test(file.name)) {
     throw new ImageProcessingError("type");
   }
   if (file.size > maxInputBytes) throw new ImageProcessingError("size");
