@@ -13,7 +13,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     navOpenMenu: "Открыть меню",
     navCloseMenu: "Закрыть меню",
     navHome: "Главная",
-    heroTitle: "Дорога, которой шли караваны",
+    heroTitle: "Туры и экскурсии по Узбекистану",
     heroSubtitle:
       "Однодневные туры и экскурсии по Самарканду, Бухаре и Хиве — с гидом, без спешки.",
     heroCta: "Смотреть туры",
@@ -184,7 +184,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     navOpenMenu: "Open menu",
     navCloseMenu: "Close menu",
     navHome: "Home",
-    heroTitle: "The road the caravans walked",
+    heroTitle: "Tours and Excursions in Uzbekistan",
     heroSubtitle:
       "Day tours and excursions in Samarkand, Bukhara, and Khiva — guided, unhurried.",
     heroCta: "Browse tours",
