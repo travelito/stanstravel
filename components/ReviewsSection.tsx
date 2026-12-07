@@ -55,7 +55,7 @@ export async function ReviewsSection({
           {t(locale, "reviewsWrite")}
         </Link>
         {stats.count > SHOWN && (
-          <Link href={`/${locale}/reviews`} className="font-mono text-sm text-turquoise hover:text-indigo">
+          <Link href={`/${locale}/reviews`} className="font-mono text-sm text-turquoiseDark hover:text-indigo">
             {t(locale, "reviewsShowAll")} ({stats.count})
           </Link>
         )}
