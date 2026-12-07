@@ -1,18 +1,16 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { pickLocale } from "@/lib/language";
+import { isAdminUserId } from "@/lib/admin";
 
-// Handles two things: the bare domain (/), which sends visitors to the Russian
-// or English site by their browser language, and /admin (login check). The rest
-// of the (public, anon-read) site never touches this middleware.
+// Handles the bare domain redirect and protects the admin area.
+// Public content pages never pass through the admin authorization check.
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/") {
     const url = request.nextUrl.clone();
     url.pathname = `/${pickLocale(request.headers.get("accept-language"))}`;
-    // Temporary redirect: the target depends on the visitor, so it must not be
-    // cached and reused for someone with another language.
     const redirect = NextResponse.redirect(url, 307);
     redirect.headers.set("Vary", "Accept-Language");
     redirect.headers.set("Cache-Control", "private, no-store");
@@ -40,23 +38,27 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // getClaims() validates the JWT signature — unlike getSession(), it can be
-  // trusted from middleware/server code.
+  // getClaims() validates the JWT signature; the subject identifies the account.
   const { data } = await supabase.auth.getClaims();
-  const isLoggedIn = Boolean(data?.claims);
+  const claims = data?.claims as { sub?: string } | undefined;
+  const isLoggedIn = Boolean(claims?.sub);
+  const isAdmin = isAdminUserId(claims?.sub);
 
   if (pathname === "/admin/login") {
-    if (isLoggedIn) {
+    if (isAdmin) {
       const url = request.nextUrl.clone();
       url.pathname = "/admin";
+      url.search = "";
       return NextResponse.redirect(url);
     }
     return response;
   }
 
-  if (!isLoggedIn) {
+  if (!isAdmin) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
+    url.search = "";
+    if (isLoggedIn) url.searchParams.set("error", "У этой учётной записи нет прав администратора");
     return NextResponse.redirect(url);
   }
 
