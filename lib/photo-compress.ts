@@ -93,7 +93,7 @@ async function renderVariant(image: DecodedImage, spec: ImageVariantSpec): Promi
 
 export async function processImageVariants(
   file: File,
-  specs: ImageVariantSpec[],
+  specs: readonly ImageVariantSpec[],
   maxInputBytes = 20 * 1024 * 1024
 ): Promise<Record<string, Blob>> {
   if (!file.type.startsWith("image/") || file.type === "image/svg+xml") {
