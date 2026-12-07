@@ -11,6 +11,7 @@ export function ListingCard({
   duration,
   fromLabel,
   price,
+  priceUnit,
   priority,
 }: {
   href: string;
@@ -21,6 +22,7 @@ export function ListingCard({
   duration: string;
   fromLabel: string;
   price: number;
+  priceUnit: string;
   priority?: boolean;
 }) {
   return (
@@ -42,7 +44,7 @@ export function ListingCard({
         <p className="mt-2 font-mono text-sm font-medium text-ink/70">{duration}</p>
         <div className="mt-auto flex items-baseline justify-between pt-3 font-mono text-sm">
           <span className="font-semibold text-ink/70">{fromLabel}</span>
-          <span className="text-base font-semibold text-indigo">${price}</span>
+          <span className="text-base font-semibold text-indigo">${price} <span className="text-xs font-medium text-ink/70">{priceUnit}</span></span>
         </div>
       </Link>
     </div>
