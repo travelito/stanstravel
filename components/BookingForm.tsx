@@ -19,6 +19,19 @@ function formatDateForMessage(iso: string, locale: Locale): string {
   return locale === "ru" ? `${d}.${m}.${y}` : `${m}/${d}/${y}`;
 }
 
+function openNativePicker(input: HTMLInputElement) {
+  const pickerInput = input as HTMLInputElement & { showPicker?: () => void };
+  if (typeof pickerInput.showPicker === "function") {
+    try {
+      pickerInput.showPicker();
+      return;
+    } catch {
+      // Fall back to the browser's normal focused-input behavior.
+    }
+  }
+  input.focus();
+}
+
 // Mobile browsers (notably iOS Safari) paint <input type="date"/"time">
 // with their own native grey fill and taller intrinsic box, ignoring our
 // border/background/height — appearance-none lets our own border+bg+height
@@ -43,10 +56,14 @@ export function BookingForm({
 }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [travelers, setTravelers] = useState(1);
+  const [travelersInput, setTravelersInput] = useState("1");
   const [pickup, setPickup] = useState("");
 
   const maxCount = useMemo(() => maxTravelers(pricing), [pricing]);
+  const travelers = Math.min(maxCount, Math.max(1, Number.parseInt(travelersInput, 10) || 1));
+  const updateTravelers = (value: number) => {
+    setTravelersInput(String(Math.min(maxCount, Math.max(1, value))));
+  };
   const price = useMemo(() => calculatePrice(pricing, travelers), [pricing, travelers]);
 
   const tiers = pricing.model === "group" ? (pricing.tiers ?? []) : [];
@@ -116,7 +133,7 @@ export function BookingForm({
             {tiers.map((tier, i) => (
               <tr
                 key={`${tier.from}-${tier.to}`}
-                onClick={() => setTravelers(tier.from)}
+                onClick={() => updateTravelers(tier.from)}
                 className={`cursor-pointer transition-colors ${
                   i === activeTierIndex
                     ? "bg-turquoise/20 font-bold text-ink"
@@ -126,7 +143,7 @@ export function BookingForm({
                 <td className="rounded-l-md py-2.5 pl-2">
                   <button
                     type="button"
-                    onClick={() => setTravelers(tier.from)}
+                    onClick={() => updateTravelers(tier.from)}
                     aria-pressed={i === activeTierIndex}
                     className="block w-full rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turquoise focus-visible:ring-offset-2"
                   >
@@ -150,6 +167,7 @@ export function BookingForm({
               value={date}
               min={todayIso()}
               onChange={(e) => setDate(e.target.value)}
+              onClick={(e) => openNativePicker(e.currentTarget)}
               className={`${inputClass} pr-9 sm:pr-3 ${date ? "" : "text-transparent"}`}
             />
             {!date && (
@@ -174,6 +192,7 @@ export function BookingForm({
               type="time"
               value={time}
               onChange={(e) => setTime(e.target.value)}
+              onClick={(e) => openNativePicker(e.currentTarget)}
               className={`${inputClass} pr-9 sm:pr-3 ${time ? "" : "text-transparent"}`}
             />
             {!time && (
@@ -193,16 +212,27 @@ export function BookingForm({
           <div className="grid h-11 grid-cols-3 items-center rounded-md border border-ink/15 px-2">
             <button
               type="button"
-              onClick={() => setTravelers((n) => Math.max(1, n - 1))}
+              onClick={() => updateTravelers(travelers - 1)}
               aria-label={t(locale, "bookingDecreaseTravelers")}
               className="flex h-8 w-8 items-center justify-center justify-self-start rounded-md text-ink/70 hover:text-turquoise transition-colors"
             >
               −
             </button>
-            <span className="text-center font-mono text-sm">{travelers}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={maxCount}
+              step={1}
+              value={travelersInput}
+              onChange={(e) => setTravelersInput(e.target.value.replace(/[^0-9]/g, ""))}
+              onBlur={() => setTravelersInput(String(travelers))}
+              aria-label={t(locale, "bookingTravelers")}
+              className="w-full min-w-0 bg-transparent text-center font-mono text-sm text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-turquoise rounded-sm"
+            />
             <button
               type="button"
-              onClick={() => setTravelers((n) => Math.min(maxCount, n + 1))}
+              onClick={() => updateTravelers(travelers + 1)}
               disabled={travelers >= maxCount}
               aria-label={t(locale, "bookingIncreaseTravelers")}
               className="flex h-8 w-8 items-center justify-center justify-self-end rounded-md text-ink/70 hover:text-turquoise transition-colors disabled:opacity-30 disabled:hover:text-ink/70"
