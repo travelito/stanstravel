@@ -5,7 +5,10 @@ import { getAllExcursions } from "@/lib/data/excursions";
 import { getAllTransfers } from "@/lib/data/transfers";
 import { getAllTrainTickets } from "@/lib/data/train-tickets";
 
-const siteUrl = "https://www.stanstravel.com"; // TODO: replace with the real production domain
+const siteUrl = "https://www.stanstravel.com";
+
+// Transfer routes are added in Supabase, so keep the sitemap fresh at request time.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
@@ -45,12 +48,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
     });
 
-    // Tour detail pages — generated straight from the data source, so a
-    // sitemap entry can never point to a tour that doesn't exist.
     for (const tour of allTours) {
       entries.push({
         url: `${siteUrl}/${locale}/tours/${tour.slug}`,
-        lastModified: new Date(tour.updatedAt), // real edit date, not "today"
+        lastModified: new Date(tour.updatedAt),
         changeFrequency: "monthly",
       });
     }
