@@ -3,17 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import type { Locale } from "@/lib/locales";
 
 export function MobileNav({
   links,
-  locale,
   menuLabel,
   openLabel,
   closeLabel,
 }: {
   links: { href: string; label: string }[];
-  locale: Locale;
   menuLabel: string;
   openLabel: string;
   closeLabel: string;
