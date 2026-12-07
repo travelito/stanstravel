@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/auth/supabase-server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { revalidateExcursionPaths } from "@/lib/revalidate";
 import { cheapestTotal, validateTiers, type PriceTier, type PricingModel } from "@/lib/pricing";
 
@@ -87,7 +87,7 @@ export async function createExcursion(formData: FormData) {
     redirect(`/admin/excursions/new?error=${encodeURIComponent(result.error)}`);
   }
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.from("excursions").insert({ slug, ...result.payload });
 
   if (error) {
@@ -105,7 +105,7 @@ export async function updateExcursion(formData: FormData) {
     redirect(`/admin/excursions/${slug}?error=${encodeURIComponent(result.error)}`);
   }
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase
     .from("excursions")
     .update({ ...result.payload, updated_at: new Date().toISOString().slice(0, 10) })
@@ -121,7 +121,7 @@ export async function updateExcursion(formData: FormData) {
 
 export async function deleteExcursion(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   await supabase.from("excursions").delete().eq("slug", slug);
 
   await revalidateExcursionPaths(slug);
