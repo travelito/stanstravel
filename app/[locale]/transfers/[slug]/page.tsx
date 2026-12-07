@@ -24,13 +24,17 @@ export async function generateMetadata({
   const locale = params.locale as Locale;
   const transfer = await getTransferBySlug(params.slug);
   if (!transfer) return {};
+
+  const title = transfer.seoTitle[locale] || `${transfer.title[locale]} — ${t(locale, "siteName")}`;
+  const description = seoDescription(transfer.seoDescription[locale] || transfer.summary[locale]);
+
   return {
-    title: `${transfer.title[locale]} — ${t(locale, "siteName")}`,
-    description: seoDescription(transfer.summary[locale]),
+    title,
+    description,
     alternates: localizedAlternates(`/transfers/${transfer.slug}`, locale),
     openGraph: {
-      title: transfer.title[locale],
-      description: transfer.summary[locale],
+      title,
+      description,
       images: transfer.photos[0] ? [transfer.photos[0].full] : [],
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
@@ -51,19 +55,21 @@ export default async function TransferDetailPage({
   const jsonLd = graph(
     transferNode({
       locale,
-      path: `/transfers/${transfer!.slug}`,
-      name: transfer!.title[locale],
-      description: transfer!.summary[locale],
-      image: transfer!.photos[0]?.full,
-      fromCity: transfer!.fromCity,
-      toCity: transfer!.toCity,
+      path: `/transfers/${transfer.slug}`,
+      name: transfer.title[locale],
+      description: transfer.seoDescription[locale] || transfer.summary[locale],
+      image: transfer.photos[0]?.full,
+      fromCity: transfer.fromCity,
+      toCity: transfer.toCity,
     }),
     breadcrumbNode([
       { name: t(locale, "navHome"), url: pageUrl(locale) },
       { name: t(locale, "navTransfers"), url: pageUrl(locale, "/transfers") },
-      { name: transfer!.title[locale], url: pageUrl(locale, `/transfers/${transfer!.slug}`) },
+      { name: transfer.title[locale], url: pageUrl(locale, `/transfers/${transfer.slug}`) },
     ]),
   );
+
+  const sections = transfer.sections[locale] ?? [];
 
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
@@ -76,36 +82,59 @@ export default async function TransferDetailPage({
         <Link href={`/${locale}/transfers`} className="hover:text-turquoise">
           {t(locale, "navTransfers")}
         </Link>{" "}
-        / {transfer!.title[locale]}
+        / {transfer.title[locale]}
       </nav>
+
       <div className="relative h-72 w-full rounded-lg overflow-hidden">
         <ListingImage
-          src={transfer!.photos[0]?.medium ?? null}
-          alt={transfer!.title[locale]}
+          src={transfer.photos[0]?.medium ?? null}
+          alt={transfer.title[locale]}
           sizes="(max-width: 768px) 100vw, 768px"
           priority
         />
       </div>
+
       <p className="font-mono text-xs text-turquoise uppercase tracking-wide mt-6">
-        {transfer!.fromCity} → {transfer!.toCity} · {transfer!.transportType}
+        {transfer.fromCity} → {transfer.toCity} · {transfer.transportType}
       </p>
-      <h1 className="font-display text-3xl mt-2">{transfer!.title[locale]}</h1>
-      <p className="mt-6 text-ink/90 leading-relaxed">{transfer!.summary[locale]}</p>
-      {(transfer!.durationHours > 0 || transfer!.priceUsd > 0) && (
+      <h1 className="font-display text-3xl mt-2">{transfer.title[locale]}</h1>
+      <p className="mt-6 text-ink/90 leading-relaxed">{transfer.summary[locale]}</p>
+
+      {(transfer.durationHours > 0 || transfer.priceUsd > 0) && (
         <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
-          {transfer!.durationHours > 0 && (
+          {transfer.durationHours > 0 && (
             <span>
-              {t(locale, "duration")}: {transfer!.durationHours} {t(locale, "hours")}
+              {t(locale, "duration")}: {transfer.durationHours} {t(locale, "hours")}
             </span>
           )}
-          {transfer!.priceUsd > 0 && (
+          {transfer.priceUsd > 0 && (
             <span className="text-indigo font-semibold">
-              {t(locale, "fromPrice")} ${transfer!.priceUsd}
+              {t(locale, "fromPrice")} ${transfer.priceUsd}
             </span>
           )}
         </div>
       )}
-      <ReviewsSection locale={locale} listingType="transfer" slug={transfer!.slug} />
+
+      {sections.length > 0 && (
+        <div className="mt-10 space-y-8">
+          {sections.map((section, index) => (
+            <section key={`${index}-${section.heading}`}>
+              <h2 className="font-display text-2xl mb-3">{section.heading}</h2>
+              <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.body}</p>
+              {section.subheading && (
+                <div className="mt-5">
+                  <h3 className="font-display text-xl mb-2">{section.subheading}</h3>
+                  {section.subbody && (
+                    <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.subbody}</p>
+                  )}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+
+      <ReviewsSection locale={locale} listingType="transfer" slug={transfer.slug} />
 
       <Link
         href={`/${locale}/transfers`}
