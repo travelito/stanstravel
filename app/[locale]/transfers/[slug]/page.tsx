@@ -9,6 +9,8 @@ import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTransfers, getTransferBySlug } from "@/lib/data/transfers";
 import { ListingImage } from "@/components/ListingImage";
 import { ReviewsSection } from "@/components/ReviewsSection";
+import { whatsappNumber, telegramUsername } from "@/lib/contact";
+import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
 
 export async function generateStaticParams() {
   const transfers = await getAllTransfers();
@@ -133,6 +135,27 @@ export default async function TransferDetailPage({
           ))}
         </div>
       )}
+
+      <div className="mt-10 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать трансфер" : "Book this transfer"}>
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${transfer.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <WhatsAppIcon size={18} />
+          {t(locale, "orderViaWhatsapp")}
+        </a>
+        <a
+          href={`https://t.me/${telegramUsername}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${transfer.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <TelegramIcon size={18} />
+          {t(locale, "orderViaTelegram")}
+        </a>
+      </div>
 
       <ReviewsSection locale={locale} listingType="transfer" slug={transfer.slug} />
 
