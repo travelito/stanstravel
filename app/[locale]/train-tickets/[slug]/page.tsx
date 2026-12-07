@@ -63,7 +63,7 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
       <p className="font-mono text-xs text-turquoise uppercase tracking-wide">
         {ticket.fromCity} → {ticket.toCity} · {ticket.train}
       </p>
-      <h1 className="font-display text-3xl mt-2">{ticket.title[locale]}</h1>
+      <h1 className="page-title mt-2">{ticket.title[locale]}</h1>
       <p className="mt-6 text-ink/90 leading-relaxed">{ticket.summary[locale]}</p>
       {(ticket.durationHours > 0 || ticket.priceUsd > 0) && (
         <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
