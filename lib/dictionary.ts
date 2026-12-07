@@ -232,7 +232,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     quickContactCall: "Call us",
     orderViaWhatsapp: "Book via WhatsApp",
     orderViaTelegram: "Book via Telegram",
-    serviceOrderIntro: "I'd like to book:"
+    serviceOrderIntro: "I'd like to book:",
     quickContactMessage: "Hi! I'm interested in a tour on StansTravel",
     share: "Share",
     shareWhatsapp: "Share on WhatsApp",
