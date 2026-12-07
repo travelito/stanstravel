@@ -140,7 +140,7 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
                 aria-label={isMoreTile ? t(locale, "gallerySeeAll") : t(locale, "galleryOpenPhoto") + " " + (index + 1)}
                 className="relative min-h-0 overflow-hidden bg-ink/5"
               >
-                <Image src={photo.medium} alt="" fill loading="lazy" sizes="(max-width: 1024px) 22vw, 260px" className="object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                <Image src={photo.thumb} alt="" fill loading="lazy" sizes="(max-width: 1024px) 22vw, 260px" className="object-cover transition-transform duration-300 hover:scale-[1.03]" />
                 {isMoreTile && (
                   <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-ink/65 text-center text-sm font-medium text-plaster">
                     <span className="text-2xl">+{photos.length - 5}</span>
