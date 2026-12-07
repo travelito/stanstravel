@@ -4,11 +4,13 @@ import { t } from "@/lib/dictionary";
 import { cityLabel } from "@/lib/cities";
 import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
+import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { ExcursionCard } from "@/components/ExcursionCard";
 import { CityFilterTabs } from "@/components/CityFilterTabs";
 import { notFound } from "next/navigation";
+import { FAQSection } from "@/components/FAQSection";
+import { getFaqSection } from "@/lib/faqs";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -47,6 +49,8 @@ export default async function ExcursionsPage({
   const activeCity = requestedCity || null;
   const sections = activeCity ? grouped.filter(([city]) => city === activeCity) : grouped;
 
+  const faq = getFaqSection(locale, "excursions");
+
   const jsonLd = graph(
     pageNode({
       locale,
@@ -60,6 +64,7 @@ export default async function ExcursionsPage({
       { name: t(locale, "navHome"), url: pageUrl(locale) },
       { name: t(locale, "excursionsTitle"), url: pageUrl(locale, "/excursions") },
     ]),
+    faqPageNode({ locale, path: "/excursions", items: faq.items }),
   );
 
   return (
@@ -95,6 +100,7 @@ export default async function ExcursionsPage({
           </div>
         </div>
       ))}
+      <FAQSection section={faq} />
     </div>
   );
 }
