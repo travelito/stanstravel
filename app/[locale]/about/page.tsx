@@ -3,9 +3,11 @@ import Link from "next/link";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { notFound } from "next/navigation";
+import { FAQSection } from "@/components/FAQSection";
+import { getFaqSection } from "@/lib/faqs";
 import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
+import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { phone, whatsappNumber } from "@/lib/contact";
 
 export function generateStaticParams() {
@@ -30,6 +32,8 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
 
+  const faq = getFaqSection(locale, "about");
+
   const jsonLd = graph(
     pageNode({
       locale,
@@ -42,6 +46,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
       { name: t(locale, "navHome"), url: pageUrl(locale) },
       { name: t(locale, "aboutTitle"), url: pageUrl(locale, "/about") },
     ]),
+    faqPageNode({ locale, path: "/about", items: faq.items }),
   );
 
   const reasons = [
@@ -72,6 +77,8 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
           </div>
         ))}
       </div>
+
+      <FAQSection section={faq} />
 
       <div className="border-t border-ink/10 pt-8">
         <h2 className="font-display text-xl mb-4">{t(locale, "contactsTitle")}</h2>
