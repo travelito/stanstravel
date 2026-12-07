@@ -56,6 +56,7 @@ export default async function HomePage({
 
       <section className="pt-10 pb-8 flex flex-col items-center text-center gap-4">
         <h1 className="page-title max-w-2xl">{t(locale, "heroTitle")}</h1>
+        <p className="max-w-2xl font-body text-base leading-relaxed text-ink/75 sm:text-lg">{t(locale, "heroSubtitle")}</p>
         <Link
           href={`/${locale}/tours`}
           className="inline-block bg-indigo text-plaster px-6 py-3 rounded-md font-body hover:bg-turquoise transition-colors"
