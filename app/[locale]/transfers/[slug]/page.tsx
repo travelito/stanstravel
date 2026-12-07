@@ -117,26 +117,7 @@ export default async function TransferDetailPage({
         </div>
       )}
 
-      {sections.length > 0 && (
-        <div className="mt-10 space-y-8">
-          {sections.map((section, index) => (
-            <section key={`${index}-${section.heading}`}>
-              <h2 className="font-display text-2xl mb-3">{section.heading}</h2>
-              <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.body}</p>
-              {section.subheading && (
-                <div className="mt-5">
-                  <h3 className="font-display text-xl mb-2">{section.subheading}</h3>
-                  {section.subbody && (
-                    <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.subbody}</p>
-                  )}
-                </div>
-              )}
-            </section>
-          ))}
-        </div>
-      )}
-
-      <div className="mt-10 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать трансфер" : "Book this transfer"}>
+      <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать трансфер" : "Book this transfer"}>
         <a
           href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${transfer.title[locale]}`)}`}
           target="_blank"
@@ -156,6 +137,25 @@ export default async function TransferDetailPage({
           {t(locale, "orderViaTelegram")}
         </a>
       </div>
+
+      {sections.length > 0 && (
+        <div className="mt-10 space-y-8">
+          {sections.map((section, index) => (
+            <section key={`${index}-${section.heading}`}>
+              <h2 className="font-display text-2xl mb-3">{section.heading}</h2>
+              <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.body}</p>
+              {section.subheading && (
+                <div className="mt-5">
+                  <h3 className="font-display text-xl mb-2">{section.subheading}</h3>
+                  {section.subbody && (
+                    <p className="text-ink/90 leading-relaxed whitespace-pre-line">{section.subbody}</p>
+                  )}
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
 
       <ReviewsSection locale={locale} listingType="transfer" slug={transfer.slug} />
 
