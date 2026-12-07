@@ -17,7 +17,11 @@ export async function middleware(request: NextRequest) {
     return redirect;
   }
 
-  let response = NextResponse.next({ request });
+  // Let the admin layout render the public login screen without applying
+  // the protected dashboard shell to that route.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-admin-login-route", pathname === "/admin/login" ? "1" : "0");
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,7 +33,8 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          requestHeaders.set("cookie", request.cookies.toString());
+          response = NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options)
           );
