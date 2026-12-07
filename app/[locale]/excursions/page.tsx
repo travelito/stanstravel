@@ -76,7 +76,7 @@ export default async function ExcursionsPage({
         </a>{" "}
         / {t(locale, "excursionsTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-8">{t(locale, "excursionsTitle")}</h1>
+      <h1 className="page-title mb-8">{t(locale, "excursionsTitle")}</h1>
 
       <CityFilterTabs
         cities={cityOrder}
