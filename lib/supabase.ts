@@ -6,4 +6,14 @@ import { createClient } from "@supabase/supabase-js";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-export const supabase = createClient(supabaseUrl, supabaseKey);
+// Next.js keeps database answers in its Data Cache, even across deployments.
+// Without a time limit, rows added directly in Supabase (not through /admin)
+// never appeared on the site. Answers are now re-read at most once an hour;
+// saving in /admin still refreshes pages at once.
+const REFRESH_SECONDS = 3600;
+
+export const supabase = createClient(supabaseUrl, supabaseKey, {
+  global: {
+    fetch: (input, init) => fetch(input, { ...init, next: { revalidate: REFRESH_SECONDS } }),
+  },
+});

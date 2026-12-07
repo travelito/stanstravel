@@ -9,9 +9,6 @@ import { getAllTransfers } from "@/lib/data/transfers";
 import { notFound } from "next/navigation";
 import { ListingImage } from "@/components/ListingImage";
 
-// Transfer inventory is managed in Supabase; render the listing from current data.
-export const dynamic = "force-dynamic";
-
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }

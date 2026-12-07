@@ -7,9 +7,6 @@ import { getAllTrainTickets } from "@/lib/data/train-tickets";
 
 const siteUrl = "https://www.stanstravel.com";
 
-// Transfer routes are added in Supabase, so keep the sitemap fresh at request time.
-export const dynamic = "force-dynamic";
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
   const allTours = await getAllTours();

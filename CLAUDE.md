@@ -41,6 +41,12 @@ Next.js 14 (App Router), React 18, TypeScript, Tailwind, Supabase.
 - Итог считает `calculatePrice()` из `lib/pricing.ts`.
 - Важно: отдельной таблицы бронирований **нет**. Форма собирает текст с итоговой суммой и открывает WhatsApp/Telegram; цена «фиксируется» в этом тексте сообщения на момент отправки.
 
+**Кэш данных:**
+- `lib/supabase.ts`: ответы базы перечитываются не чаще раза в час. Правки напрямую в Supabase появляются на сайте примерно за час; сохранение в админке обновляет сразу. Срочно: Vercel → CDN → Caches, очистить «Runtime and Data Cache», затем «CDN, ISR, and Image Cache».
+- `dynamic = "force-dynamic"` кэш данных не обходит (Next 14.2.5), для этого не использовать.
+
+**SEO-поля трансферов:** свой title, meta description и разделы H2/H3 на RU и EN (админка трансфера). Хранятся внутри JSON-колонок `title` и `summary`, схема базы не менялась.
+
 **Фото:**
 - `next.config.js`: `images.unoptimized: true` (чтобы не упираться в лимит Vercel Image Optimization, иначе 402).
 - Фото сжимаются при загрузке в админке в три размера: `thumb` / `medium` / `full`; в БД хранятся пути относительно бакета.
