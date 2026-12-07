@@ -21,6 +21,7 @@ export default async function PhotoMigrationPage() {
         enabled={inventory.enabled}
         skippedRecords={inventory.skippedRecords}
         legacyImageRows={inventory.legacyImageRows}
+        alreadyMigratedRecords={inventory.alreadyMigratedRecords}
       />
 
       <div className="border-t border-ink/10 pt-4 text-xs leading-5 text-ink/50">
