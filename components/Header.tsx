@@ -33,7 +33,7 @@ export function Header({ locale }: { locale: Locale }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <ShareButton label={t(locale, "share")} locale={locale} />
           <LanguageSwitcher currentLocale={locale} />
-          <MobileNav links={navLinks} locale={locale} menuLabel={t(locale, "navMenu")} openLabel={t(locale, "navOpenMenu")} closeLabel={t(locale, "navCloseMenu")} />
+          <MobileNav links={navLinks} menuLabel={t(locale, "navMenu")} openLabel={t(locale, "navOpenMenu")} closeLabel={t(locale, "navCloseMenu")} />
         </div>
       </div>
     </header>
