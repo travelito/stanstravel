@@ -47,26 +47,31 @@ export async function getPhotoMigrationInventory(): Promise<{
   let alreadyMigratedRecords = 0;
 
   for (const entity of ["tours", "excursions", "transfers"] as const) {
-    let data: Array<{ slug: string; photos: unknown; image?: string | null }> | null = null;
-    let error: { message: string } | null = null;
+    let rows: unknown[] = [];
+    let errorMessage: string | null = null;
 
     if (entity === "tours") {
       const result = await supabase.from("tours").select("slug,photos,image");
-      data = result.data as typeof data;
-      error = result.error;
+      rows = (result.data ?? []) as unknown as unknown[];
+      errorMessage = result.error?.message ?? null;
     } else if (entity === "excursions") {
       const result = await supabase.from("excursions").select("slug,photos,image");
-      data = result.data as typeof data;
-      error = result.error;
+      rows = (result.data ?? []) as unknown as unknown[];
+      errorMessage = result.error?.message ?? null;
     } else {
       const result = await supabase.from("transfers").select("slug,photos");
-      data = result.data as typeof data;
-      error = result.error;
+      rows = (result.data ?? []) as unknown as unknown[];
+      errorMessage = result.error?.message ?? null;
     }
 
-    if (error) throw new Error("Не удалось прочитать " + entity + ": " + error.message);
+    if (errorMessage) throw new Error("Не удалось прочитать " + entity + ": " + errorMessage);
 
-    for (const row of data ?? []) {
+    for (const rawRow of rows) {
+      if (!rawRow || typeof rawRow !== "object") {
+        skippedRecords += 1;
+        continue;
+      }
+      const row = rawRow as { slug: string; photos: unknown; image?: string | null };
       if (Array.isArray(row.photos) && row.photos.length > 0) {
         if (row.photos.some((photo: unknown) => !isPhoto(photo))) {
           skippedRecords += 1;
