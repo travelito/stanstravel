@@ -3,10 +3,12 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbNode, graph, pageNode, pageUrl } from "@/lib/schema";
+import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTours } from "@/lib/data/tours";
 import { TourCard } from "@/components/TourCard";
 import { notFound } from "next/navigation";
+import { FAQSection } from "@/components/FAQSection";
+import { getFaqSection } from "@/lib/faqs";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -35,6 +37,8 @@ export default async function ToursPage({
   const locale = params.locale as Locale;
   const tours = await getAllTours();
 
+  const faq = getFaqSection(locale, "tours");
+
   const jsonLd = graph(
     pageNode({
       locale,
@@ -48,6 +52,7 @@ export default async function ToursPage({
       { name: t(locale, "navHome"), url: pageUrl(locale) },
       { name: t(locale, "toursTitle"), url: pageUrl(locale, "/tours") },
     ]),
+    faqPageNode({ locale, path: "/tours", items: faq.items }),
   );
 
   return (
@@ -66,6 +71,7 @@ export default async function ToursPage({
           <TourCard key={tour.slug} tour={tour} locale={locale} priority={i === 0} />
         ))}
       </div>
+      <FAQSection section={faq} />
     </div>
   );
 }
