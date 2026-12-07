@@ -120,9 +120,9 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
         <div className="hidden h-[420px] grid-cols-4 grid-rows-2 gap-2 sm:grid">
           <button
             type="button"
-            onClick={() => { setSelected(0); setLightboxOpen(true); }}
+            onClick={() => setLightboxOpen(true)}
             aria-label={t(locale, "galleryOpenPhoto") + " 1"}
-            className="relative col-span-2 row-span-2 overflow-hidden bg-ink/5"
+            className={"relative overflow-hidden bg-ink/5 " + (photos.length > 1 ? "col-span-2 row-span-2" : "col-span-4 row-span-2")}
           >
             <Image src={photos[selected].medium} alt={alt} fill priority={selected === 0} sizes="(max-width: 1024px) 60vw, 640px" className="object-cover" />
           </button>

@@ -16,9 +16,9 @@ type PendingFile = {
 };
 
 const VARIANTS = [
-  { key: "thumb", maxDimension: 320, maxBytes: 20 * 1024, minDimension: 240 },
-  { key: "medium", maxDimension: 768, maxBytes: 60 * 1024, minDimension: 480 },
-  { key: "full", maxDimension: 1280, maxBytes: 100 * 1024, minDimension: 640 },
+  { key: "thumb", maxDimension: 320, maxBytes: 20_000, minDimension: 240 },
+  { key: "medium", maxDimension: 768, maxBytes: 60_000, minDimension: 480 },
+  { key: "full", maxDimension: 1280, maxBytes: 100_000, minDimension: 640 },
 ] as const;
 
 const MAX_PHOTOS = 10;
@@ -222,7 +222,7 @@ export function PhotoUploader({
           }}
           className="text-sm"
         />
-        <p className="mt-2 text-xs text-ink/50">JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF и HEIC/HEIF (если поддерживается браузером). До 20 МБ на исходный файл. SVG не принимается.</p>
+        <p className="mt-2 text-xs text-ink/50">JPEG, PNG, WebP, AVIF, GIF, BMP, TIFF и HEIC/HEIF (если поддерживается браузером). До 20 МБ на исходный файл. SVG не принимается. GIF сохраняется как статичное изображение.</p>
       </div>
 
       {limitWarning && <p className="text-sm text-clay">{limitWarning}</p>}

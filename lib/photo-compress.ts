@@ -60,7 +60,7 @@ function encodeWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 }
 
 async function renderVariant(image: DecodedImage, spec: ImageVariantSpec): Promise<Blob> {
-  const minimum = spec.minDimension ?? Math.min(480, spec.maxDimension);
+  const minimum = Math.min(spec.minDimension ?? Math.min(480, spec.maxDimension), spec.maxDimension, Math.max(image.width, image.height));
   let dimension = Math.min(spec.maxDimension, Math.max(image.width, image.height));
 
   while (dimension >= minimum) {
