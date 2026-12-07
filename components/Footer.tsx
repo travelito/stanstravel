@@ -6,7 +6,7 @@ import { phone } from "@/lib/contact";
 export function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-ink/10 mt-24">
-      <div className="mx-auto max-w-7xl px-6 py-10 flex flex-col sm:flex-row justify-between gap-4 text-sm text-ink/60">
+      <div className="mx-auto max-w-7xl px-6 py-10 flex flex-col sm:flex-row justify-between gap-4 text-sm text-ink/70">
         <span className="font-display text-base text-ink">{t(locale, "siteName")}</span>
         <Link href={`/${locale}/reviews`} className="hover:text-turquoise">
           {t(locale, "reviewsTitle")}
