@@ -26,11 +26,13 @@ export function PhotoMigrationClient({
   enabled,
   skippedRecords,
   legacyImageRows,
+  alreadyMigratedRecords,
 }: {
   records: PhotoMigrationRecord[];
   enabled: boolean;
   skippedRecords: number;
   legacyImageRows: number;
+  alreadyMigratedRecords: number;
 }) {
   const [running, setRunning] = useState(false);
   const [completed, setCompleted] = useState(0);
@@ -112,7 +114,7 @@ export function PhotoMigrationClient({
 
   return (
     <section className="flex flex-col gap-5">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-md border border-ink/10 p-4">
           <p className="text-xs text-ink/50">Записей с фотографиями</p>
           <p className="mt-1 font-mono text-2xl">{records.length}</p>
@@ -120,6 +122,10 @@ export function PhotoMigrationClient({
         <div className="rounded-md border border-ink/10 p-4">
           <p className="text-xs text-ink/50">Наборов фотографий</p>
           <p className="mt-1 font-mono text-2xl">{totalPhotos}</p>
+        </div>
+        <div className="rounded-md border border-ink/10 p-4">
+          <p className="text-xs text-ink/50">Уже оптимизировано</p>
+          <p className="mt-1 font-mono text-2xl">{alreadyMigratedRecords}</p>
         </div>
         <div className="rounded-md border border-ink/10 p-4">
           <p className="text-xs text-ink/50">Целевой размер вариантов</p>
