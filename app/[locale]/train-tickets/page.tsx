@@ -60,7 +60,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
         </Link>{" "}
         / {t(locale, "trainTicketsTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-4">{t(locale, "trainTicketsTitle")}</h1>
+      <h1 className="page-title mb-4">{t(locale, "trainTicketsTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "trainTicketsIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {tickets.map((tt) => (
