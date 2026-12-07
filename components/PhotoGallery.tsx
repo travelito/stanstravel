@@ -102,6 +102,7 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
                 alt={index === 0 ? alt : ""}
                 fill
                 loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
                 sizes="100vw"
                 className="object-contain"
                 onLoad={(event) => {
