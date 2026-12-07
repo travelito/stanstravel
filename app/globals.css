@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-fraunces), var(--font-noto-serif), Georgia, serif;
   --font-body: var(--font-work-sans), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
