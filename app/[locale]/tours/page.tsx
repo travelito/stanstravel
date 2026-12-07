@@ -64,7 +64,7 @@ export default async function ToursPage({
         </a>{" "}
         / {t(locale, "toursTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-8">{t(locale, "toursTitle")}</h1>
+      <h1 className="page-title mb-8">{t(locale, "toursTitle")}</h1>
       <h2 className="sr-only">{t(locale, "toursListHeading")}</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {tours.map((tour, i) => (
