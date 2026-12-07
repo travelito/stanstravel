@@ -21,6 +21,10 @@ async function requireAdmin() {
   return supabase;
 }
 
+function isPhotoMigrationEnabled() {
+  return process.env.PHOTO_MIGRATION_ENABLED === "true" && process.env.VERCEL_ENV === "production";
+}
+
 function isPhoto(value: unknown): value is Photo {
   if (!value || typeof value !== "object") return false;
   const photo = value as Record<string, unknown>;
@@ -65,7 +69,7 @@ export async function getPhotoMigrationInventory(): Promise<{
   }
 
   return {
-    enabled: process.env.PHOTO_MIGRATION_ENABLED === "true",
+    enabled: isPhotoMigrationEnabled(),
     records,
     skippedRecords,
     legacyImageRows,
@@ -79,7 +83,7 @@ export async function replacePhotoMigrationRecord(
   expectedPhotos: Photo[],
   nextPhotos: Photo[]
 ): Promise<{ error?: string }> {
-  if (process.env.PHOTO_MIGRATION_ENABLED !== "true") {
+  if (!isPhotoMigrationEnabled()) {
     return { error: "Пакетная миграция отключена. Сейчас доступен только безопасный просмотр." };
   }
   if (!slug || slug.length > 180 || !Array.isArray(expectedPhotos) || !Array.isArray(nextPhotos)) {
