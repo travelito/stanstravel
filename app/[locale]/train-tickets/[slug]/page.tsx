@@ -8,6 +8,8 @@ import { t } from "@/lib/dictionary";
 import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTrainTickets, getTrainTicketBySlug } from "@/lib/data/train-tickets";
 import { ReviewsSection } from "@/components/ReviewsSection";
+import { whatsappNumber, telegramUsername } from "@/lib/contact";
+import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
 
 export async function generateStaticParams() {
   const tickets = await getAllTrainTickets();
@@ -87,6 +89,27 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
           ))}
         </div>
       )}
+      <div className="mt-10 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать билет на поезд" : "Book this train ticket"}>
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${ticket.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <WhatsAppIcon size={18} />
+          {t(locale, "orderViaWhatsapp")}
+        </a>
+        <a
+          href={`https://t.me/${telegramUsername}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${ticket.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <TelegramIcon size={18} />
+          {t(locale, "orderViaTelegram")}
+        </a>
+      </div>
+
       <ReviewsSection locale={locale} listingType="train_ticket" slug={ticket.slug} />
       <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm">
         ← {t(locale, "trainTicketsTitle")}
