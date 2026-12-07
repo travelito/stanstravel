@@ -20,7 +20,7 @@ export function CityExcursionRow({
         <h2 className="font-display text-2xl">{cityLabel(city, locale)}</h2>
         <Link
           href={`/${locale}/excursions?city=${city}`}
-          className="font-mono text-sm text-turquoise hover:text-indigo whitespace-nowrap"
+          className="font-mono text-sm text-turquoiseDark hover:text-indigo whitespace-nowrap"
         >
           {t(locale, "seeAllExcursionsIn")} {cityLabelIn(city, locale)} →
         </Link>
