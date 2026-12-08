@@ -19,25 +19,57 @@ drop policy if exists "Authenticated write access" on public.excursions;
 drop policy if exists "Authenticated write access" on public.transfers;
 drop policy if exists "Authenticated write access" on public.train_tickets;
 
-create policy "Admin write access" on public.tours
-  for all to authenticated
+create policy "Admin insert access" on public.tours
+  for insert to authenticated
+  with check ((select public.is_site_admin()));
+
+create policy "Admin update access" on public.tours
+  for update to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
 
-create policy "Admin write access" on public.excursions
-  for all to authenticated
+create policy "Admin delete access" on public.tours
+  for delete to authenticated
+  using ((select public.is_site_admin()));
+
+create policy "Admin insert access" on public.excursions
+  for insert to authenticated
+  with check ((select public.is_site_admin()));
+
+create policy "Admin update access" on public.excursions
+  for update to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
 
-create policy "Admin write access" on public.transfers
-  for all to authenticated
+create policy "Admin delete access" on public.excursions
+  for delete to authenticated
+  using ((select public.is_site_admin()));
+
+create policy "Admin insert access" on public.transfers
+  for insert to authenticated
+  with check ((select public.is_site_admin()));
+
+create policy "Admin update access" on public.transfers
+  for update to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
 
-create policy "Admin write access" on public.train_tickets
-  for all to authenticated
+create policy "Admin delete access" on public.transfers
+  for delete to authenticated
+  using ((select public.is_site_admin()));
+
+create policy "Admin insert access" on public.train_tickets
+  for insert to authenticated
+  with check ((select public.is_site_admin()));
+
+create policy "Admin update access" on public.train_tickets
+  for update to authenticated
   using ((select public.is_site_admin()))
   with check ((select public.is_site_admin()));
+
+create policy "Admin delete access" on public.train_tickets
+  for delete to authenticated
+  using ((select public.is_site_admin()));
 
 -- Public bucket URLs remain readable; only the administrator can manage objects.
 drop policy if exists "Authenticated write access" on storage.objects;
