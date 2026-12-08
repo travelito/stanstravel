@@ -70,14 +70,18 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
       // Loaded on submit so the Supabase client is not part of the page load.
       const { supabase } = await import("@/lib/supabase");
       const id = crypto.randomUUID();
-      const stamp = Date.now();
       const uploaded: ReviewPhoto[] = [];
       for (const [i, p] of photos.entries()) {
-        const base = `reviews/${id}/${stamp}-${i}`;
+        // Fixed slots make the maximum number of distinct object paths per UUID finite.
+        const base = `reviews/${id}/${i}`;
         for (const [kind, blob] of [["full", p.full], ["thumb", p.thumb]] as const) {
           const { error: upErr } = await supabase.storage
             .from(REVIEW_BUCKET)
-            .upload(`${base}-${kind}.webp`, blob, { contentType: "image/webp", cacheControl: "31536000" });
+            .upload(`${base}-${kind}.webp`, blob, {
+              contentType: "image/webp",
+              cacheControl: "31536000",
+              upsert: false,
+            });
           if (upErr) throw new Error("upload");
         }
         uploaded.push({ full: `${base}-full.webp`, thumb: `${base}-thumb.webp` });
