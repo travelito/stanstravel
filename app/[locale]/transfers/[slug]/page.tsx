@@ -37,7 +37,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: transfer.photos[0] ? [transfer.photos[0].full] : [],
+      images: transfer.photos[0] ? [transfer.photos[0].full] : [`/${locale}/opengraph-image.jpg`],
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
     },
