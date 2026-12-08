@@ -115,3 +115,6 @@ alter function public.append_tour_photo(text, jsonb) set search_path = '';
 -- rls_auto_enable is a SECURITY DEFINER event-trigger function, not a public
 -- RPC. Its trigger can continue to invoke it; API roles must not call it.
 revoke all on function public.rls_auto_enable() from public, anon, authenticated;
+
+-- Harden the existing SECURITY DEFINER review trigger against search_path shadowing.
+alter function public.reviews_before_write() set search_path = '';
