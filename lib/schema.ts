@@ -127,6 +127,7 @@ export function trainTripNode(input: {
     trainName: input.train,
     departureStation: { "@type": "TrainStation", name: input.fromCity },
     arrivalStation: { "@type": "TrainStation", name: input.toCity },
+    provider: { "@id": orgId },
   };
 }
 
