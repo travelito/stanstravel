@@ -71,7 +71,6 @@ export function tripNode({ locale, path, name, description, images, highlights }
     name,
     description,
     url,
-    inLanguage: langTag[locale],
     touristType: "Sightseeing",
     ...(images && images.length > 0 ? { image: images.slice(0, 5) } : {}),
     ...(highlights && highlights.length > 0
@@ -98,7 +97,6 @@ export function transferNode(input: {
     name: input.name,
     description: input.description,
     url,
-    inLanguage: langTag[input.locale],
     ...(input.image ? { image: input.image } : {}),
     areaServed: [
       { "@type": "City", name: input.fromCity },
