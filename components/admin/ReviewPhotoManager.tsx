@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/auth/supabase-browser";
-import { REVIEW_BUCKET, MAX_REVIEW_PHOTOS, reviewPhotoUrl, type ReviewPhoto } from "@/lib/reviews";
+import { MAX_REVIEW_PHOTOS, reviewPhotoUrl, type ReviewPhoto } from "@/lib/reviews";
+import { removeReviewPhotoFiles, uploadReviewPhotoFiles } from "@/lib/review-photo-storage";
 import { ReviewPhotoPicker, type PickedPhoto } from "@/components/ReviewPhotoPicker";
 import { addReviewPhotos, removeReviewPhoto } from "@/app/admin/reviews/actions";
 
@@ -27,27 +28,24 @@ export function ReviewPhotoManager({ reviewId, initial }: { reviewId: string; in
   const upload = async () => {
     setSaving(true);
     setMessage(null);
+    let uploaded: ReviewPhoto[] = [];
     try {
       const supabase = createClient();
-      const stamp = Date.now();
-      const uploaded: ReviewPhoto[] = [];
-      for (const [i, p] of picked.entries()) {
-        const base = `reviews/${reviewId}/${stamp}-${i}`;
-        for (const [kind, blob] of [["full", p.full], ["thumb", p.thumb]] as const) {
-          const { error } = await supabase.storage
-            .from(REVIEW_BUCKET)
-            .upload(`${base}-${kind}.webp`, blob, { contentType: "image/webp", cacheControl: "31536000" });
-          if (error) throw new Error(error.message);
-        }
-        uploaded.push({ full: `${base}-full.webp`, thumb: `${base}-thumb.webp` });
-      }
+      uploaded = await uploadReviewPhotoFiles(supabase, reviewId, picked);
       const res = await addReviewPhotos(reviewId, uploaded);
       if (res.error) throw new Error(res.error);
       setPhotos((prev) => [...prev, ...uploaded]);
       setPicked([]);
       setPickerKey((k) => k + 1);
     } catch (e) {
-      setMessage(`Не удалось загрузить: ${(e as Error).message}`);
+      if (uploaded.length) {
+        try {
+          await removeReviewPhotoFiles(createClient(), uploaded);
+        } catch {
+          // Preserve the original save error if Storage cleanup also fails.
+        }
+      }
+      setMessage("Не удалось загрузить: " + (e as Error).message);
     } finally {
       setSaving(false);
     }
