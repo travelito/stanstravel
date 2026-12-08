@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Star } from "lucide-react";
 import type { Locale } from "@/lib/locales";
@@ -33,6 +33,7 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const openedAt = useRef(Date.now());
 
   if (done) {
     return (
@@ -58,15 +59,14 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
     if (!consent) return setError(t(locale, "reviewErrConsent"));
     if (busy) return setError(t(locale, "reviewErrBusy"));
 
-    // Bots that fill the hidden honeypot receive a silent fake success.
-    if (String(fd.get("website") ?? "") !== "") {
+    // Bots: a filled hidden field or an instant submit. Pretend it worked.
+    if (String(fd.get("website") ?? "") !== "" || Date.now() - openedAt.current < 4000) {
       setDone(true);
       return;
     }
 
     setSending(true);
     try {
-      // Loaded on submit so the Supabase client is not part of the page load.
       const { supabase } = await import("@/lib/supabase");
       const id = crypto.randomUUID();
       const uploaded: ReviewPhoto[] = [];
@@ -119,7 +119,6 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-5" noValidate>
-      {/* Honeypot: invisible to people, tempting to bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Website
@@ -191,11 +190,7 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
         <span>{t(locale, "reviewConsent")}</span>
       </label>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       <button
         type="submit"
