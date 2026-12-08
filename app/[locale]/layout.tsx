@@ -12,8 +12,8 @@ import "@/app/globals.css";
 const yandexMetrikaId = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID;
 
 const fraunces = Fraunces({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-fraunces" });
-const notoSerif = Noto_Serif({ subsets: ["cyrillic", "latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-noto-serif" });
-const notoSans = Noto_Sans({ subsets: ["cyrillic", "latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-noto-sans" });
+const notoSerif = Noto_Serif({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], display: "swap", preload: false, variable: "--font-noto-serif" });
+const notoSans = Noto_Sans({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], display: "swap", preload: false, variable: "--font-noto-sans" });
 const workSans = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-work-sans" });
 const ibmPlexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-ibm-plex-mono" });
 
