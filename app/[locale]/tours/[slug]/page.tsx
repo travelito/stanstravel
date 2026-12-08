@@ -39,7 +39,7 @@ export async function generateMetadata({
     alternates: localizedAlternates(`/tours/${tour.slug}`, locale),
     openGraph: {
       title: tour.title[locale],
-      description: tour.summary[locale],
+      description: seoDescription(tour.summary[locale]),
       images: tour.photos[0] ? [tour.photos[0].full] : [],
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
