@@ -3,6 +3,12 @@
 @tailwind utilities;
 
 :root {
+  /* System font stacks avoid a build-time dependency on Google Fonts. */
+  --font-fraunces: Georgia, "Times New Roman", serif;
+  --font-noto-serif: Georgia, "Times New Roman", serif;
+  --font-noto-sans: Arial, Helvetica, sans-serif;
+  --font-work-sans: Arial, Helvetica, sans-serif;
+  --font-ibm-plex-mono: "Courier New", ui-monospace, monospace;
   --font-display: var(--font-fraunces), var(--font-noto-serif), Georgia, serif;
   --font-body: var(--font-work-sans), var(--font-noto-sans), system-ui, sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
