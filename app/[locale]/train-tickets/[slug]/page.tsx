@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
     title,
     description,
     alternates: localizedAlternates(`/train-tickets/${ticket.slug}`, locale),
-    openGraph: { title, description, locale: locale === "ru" ? "ru_RU" : "en_US", type: "website" },
+    openGraph: { title, description, images: [`/${locale}/opengraph-image.jpg`], locale: locale === "ru" ? "ru_RU" : "en_US", type: "website" },
   };
 }
 
