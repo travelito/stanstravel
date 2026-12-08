@@ -23,6 +23,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
+  const tours = await getAllTours();
+  const socialImage = tours.find((tour) => tour.photos[0]?.full)?.photos[0]?.full;
+
   return {
     title: `${t(locale, "siteName")} — ${t(locale, "tagline")}`,
     description: t(locale, "heroSubtitle"),
@@ -30,6 +33,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${t(locale, "siteName")} — ${t(locale, "tagline")}`,
       description: t(locale, "heroSubtitle"),
+      ...(socialImage ? { images: [{ url: socialImage }] } : {}),
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
     },
