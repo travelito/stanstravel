@@ -1,11 +1,11 @@
 "use server";
 
-import { createClient } from "@/lib/auth/supabase-server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { removeListingPhotoFiles, type Photo } from "@/lib/storage";
 import { revalidateTourPaths } from "@/lib/revalidate";
 
 export async function addTourPhoto(slug: string, photo: Photo): Promise<{ error?: string }> {
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.rpc("append_tour_photo", { p_slug: slug, p_photo: photo });
 
   if (error) return { error: error.message };
@@ -15,7 +15,7 @@ export async function addTourPhoto(slug: string, photo: Photo): Promise<{ error?
 }
 
 export async function removeTourPhoto(slug: string, index: number): Promise<{ error?: string }> {
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
 
   // Look up the authoritative storage paths ourselves rather than trusting
   // whatever the client sends — `photos` holds paths, not public URLs.
@@ -34,7 +34,7 @@ export async function removeTourPhoto(slug: string, index: number): Promise<{ er
 }
 
 export async function reorderTourPhoto(slug: string, from: number, to: number): Promise<{ error?: string }> {
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.rpc("reorder_tour_photo", { p_slug: slug, p_from: from, p_to: to });
   if (error) return { error: error.message };
 
