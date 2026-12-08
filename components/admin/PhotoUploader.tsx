@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { createClient } from "@/lib/auth/supabase-browser";
 import { ImageProcessingError, processImageVariants } from "@/lib/photo-compress";
+import { LISTING_IMAGE_VARIANTS } from "@/lib/image-variants";
 import { uploadListingPhoto, photoPublicUrl, MAX_PHOTO_SIZE, type Photo } from "@/lib/storage";
 import { addTourPhoto, removeTourPhoto, reorderTourPhoto } from "@/app/admin/tours/photos";
 import { addExcursionPhoto, removeExcursionPhoto, reorderExcursionPhoto } from "@/app/admin/excursions/photos";
@@ -15,11 +16,6 @@ type PendingFile = {
   message?: string;
 };
 
-const VARIANTS = [
-  { key: "thumb", maxDimension: 320, maxBytes: 20_000, minDimension: 240 },
-  { key: "medium", maxDimension: 768, maxBytes: 60_000, minDimension: 480 },
-  { key: "full", maxDimension: 1280, maxBytes: 100_000, minDimension: 640 },
-] as const;
 
 const MAX_PHOTOS = 10;
 
@@ -66,7 +62,7 @@ export function PhotoUploader({
       const uploadedPaths: string[] = [];
       try {
         if (file.size > MAX_PHOTO_SIZE) throw new ImageProcessingError("size");
-        const variants = await processImageVariants(file, VARIANTS);
+        const variants = await processImageVariants(file, LISTING_IMAGE_VARIANTS);
         const supabase = createClient();
         const stamp = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
         const paths = {
