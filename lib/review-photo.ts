@@ -1,7 +1,7 @@
 // Review photos use the same browser-side normalization pipeline as listing photos.
 // Full review images are capped at 100 KB; thumbnails at 40 KB.
 import { ImageProcessingError, processImageVariants } from "@/lib/photo-compress";
-import { MAX_REVIEW_PHOTO_BYTES } from "@/lib/reviews";
+import { REVIEW_IMAGE_VARIANTS } from "@/lib/image-variants";
 
 export class ReviewPhotoError extends Error {
   constructor(public code: "read" | "heic" | "webp" | "size") {
@@ -11,10 +11,7 @@ export class ReviewPhotoError extends Error {
 
 export async function processReviewPhoto(file: File): Promise<{ full: Blob; thumb: Blob }> {
   try {
-    const variants = await processImageVariants(file, [
-      { key: "full", maxDimension: 1600, maxBytes: Math.min(100_000, MAX_REVIEW_PHOTO_BYTES), minDimension: 640 },
-      { key: "thumb", maxDimension: 400, maxBytes: 40_000, minDimension: 240 },
-    ]);
+    const variants = await processImageVariants(file, REVIEW_IMAGE_VARIANTS);
     return { full: variants.full, thumb: variants.thumb };
   } catch (error) {
     if (error instanceof ImageProcessingError) {
