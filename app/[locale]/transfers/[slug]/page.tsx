@@ -9,6 +9,8 @@ import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTransfers, getTransferBySlug } from "@/lib/data/transfers";
 import { ListingImage } from "@/components/ListingImage";
 import { ReviewsSection } from "@/components/ReviewsSection";
+import { whatsappNumber, telegramUsername } from "@/lib/contact";
+import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
 
 export async function generateStaticParams() {
   const transfers = await getAllTransfers();
@@ -35,7 +37,7 @@ export async function generateMetadata({
     openGraph: {
       title,
       description,
-      images: transfer.photos[0] ? [transfer.photos[0].full] : [],
+      images: transfer.photos[0] ? [transfer.photos[0].full] : [`/${locale}/opengraph-image.jpg`],
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
     },
@@ -74,7 +76,7 @@ export default async function TransferDetailPage({
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
@@ -94,10 +96,10 @@ export default async function TransferDetailPage({
         />
       </div>
 
-      <p className="font-mono text-xs text-turquoise uppercase tracking-wide mt-6">
+      <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide mt-6">
         {transfer.fromCity} → {transfer.toCity} · {transfer.transportType}
       </p>
-      <h1 className="font-display text-3xl mt-2">{transfer.title[locale]}</h1>
+      <h1 className="page-title mt-2">{transfer.title[locale]}</h1>
       <p className="mt-6 text-ink/90 leading-relaxed">{transfer.summary[locale]}</p>
 
       {(transfer.durationHours > 0 || transfer.priceUsd > 0) && (
@@ -114,6 +116,27 @@ export default async function TransferDetailPage({
           )}
         </div>
       )}
+
+      <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать трансфер" : "Book this transfer"}>
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${transfer.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <WhatsAppIcon size={18} />
+          {t(locale, "orderViaWhatsapp")}
+        </a>
+        <a
+          href={`https://t.me/${telegramUsername}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${transfer.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <TelegramIcon size={18} />
+          {t(locale, "orderViaTelegram")}
+        </a>
+      </div>
 
       {sections.length > 0 && (
         <div className="mt-10 space-y-8">
@@ -138,7 +161,7 @@ export default async function TransferDetailPage({
 
       <Link
         href={`/${locale}/transfers`}
-        className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"
+        className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm"
       >
         ← {t(locale, "transfersTitle")}
       </Link>

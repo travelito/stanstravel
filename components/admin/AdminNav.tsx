@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/transfers", label: "Трансферы" },
   { href: "/admin/train-tickets", label: "Жд-билеты" },
   { href: "/admin/reviews", label: "Отзывы", badge: true },
+  { href: "/admin/tools/photo-migration", label: "Фото" },
 ];
 
 // Menu shown on every admin page after login. The current section is

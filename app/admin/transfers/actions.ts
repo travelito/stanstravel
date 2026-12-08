@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/auth/supabase-server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { revalidateTransferPaths } from "@/lib/revalidate";
 import type { TransferSection } from "@/lib/data/transfers";
 
@@ -55,7 +55,7 @@ function transferPayload(formData: FormData) {
 
 export async function createTransfer(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.from("transfers").insert({ slug, ...transferPayload(formData) });
 
   if (error) {
@@ -68,7 +68,7 @@ export async function createTransfer(formData: FormData) {
 
 export async function updateTransfer(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase
     .from("transfers")
     .update({ ...transferPayload(formData), updated_at: new Date().toISOString().slice(0, 10) })
@@ -84,7 +84,7 @@ export async function updateTransfer(formData: FormData) {
 
 export async function deleteTransfer(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   await supabase.from("transfers").delete().eq("slug", slug);
 
   await revalidateTransferPaths(slug);

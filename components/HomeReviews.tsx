@@ -46,7 +46,7 @@ export async function HomeReviews({ locale }: { locale: Locale }) {
           </div>
           {stats.count > SHOWN && (
             <p className="mt-4 text-center">
-              <Link href={`/${locale}/reviews`} className="font-mono text-sm text-turquoise hover:text-indigo">
+              <Link href={`/${locale}/reviews`} className="font-mono text-sm text-turquoiseDark hover:text-indigo">
                 {t(locale, "reviewsShowAll")} ({stats.count})
               </Link>
             </p>

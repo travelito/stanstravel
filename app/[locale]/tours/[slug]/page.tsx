@@ -39,7 +39,7 @@ export async function generateMetadata({
     alternates: localizedAlternates(`/tours/${tour.slug}`, locale),
     openGraph: {
       title: tour.title[locale],
-      description: tour.summary[locale],
+      description: seoDescription(tour.summary[locale]),
       images: tour.photos[0] ? [tour.photos[0].full] : [],
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
@@ -100,7 +100,7 @@ export default async function TourDetailPage({
     <article className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
       <JsonLd data={jsonLd} />
 
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
@@ -117,7 +117,7 @@ export default async function TourDetailPage({
             <p className="font-mono text-sm font-semibold uppercase tracking-wide text-turquoise">
               {tour!.city}
             </p>
-            <h1 className="font-display text-xl sm:text-4xl font-semibold leading-tight text-ink mt-1">
+            <h1 className="page-title mt-1">
               {tour!.title[locale]}
             </h1>
             <div className="mt-3">
@@ -214,7 +214,7 @@ export default async function TourDetailPage({
 
       <Link
         href={`/${locale}/tours`}
-        className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm"
+        className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm"
       >
         ← {t(locale, "backToTours")}
       </Link>

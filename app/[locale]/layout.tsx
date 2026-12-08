@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fraunces, Noto_Serif, Noto_Sans, Work_Sans, IBM_Plex_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { locales, isLocale, type Locale } from "@/lib/locales";
@@ -9,6 +10,12 @@ import { ContactTracking } from "@/components/ContactTracking";
 import "@/app/globals.css";
 
 const yandexMetrikaId = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID;
+
+const fraunces = Fraunces({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-fraunces" });
+const notoSerif = Noto_Serif({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], display: "swap", preload: false, variable: "--font-noto-serif" });
+const notoSans = Noto_Sans({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], display: "swap", preload: false, variable: "--font-noto-sans" });
+const workSans = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], display: "swap", variable: "--font-work-sans" });
+const ibmPlexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], display: "swap", variable: "--font-ibm-plex-mono" });
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -38,7 +45,7 @@ export default function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body className="font-body min-h-screen flex flex-col">
+      <body className={`${fraunces.variable} ${notoSerif.variable} ${notoSans.variable} ${workSans.variable} ${ibmPlexMono.variable} font-body min-h-screen flex flex-col`}>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-G6BE7BDK9W"
           strategy="afterInteractive"

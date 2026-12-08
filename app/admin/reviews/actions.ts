@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/auth/supabase-server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { revalidateReviewPaths } from "@/lib/revalidate";
 import {
   MAX_REVIEW_PHOTOS,
@@ -72,7 +72,7 @@ export async function updateReview(formData: FormData) {
   const parsed = reviewFields(formData);
   if ("error" in parsed) redirect(`/admin/reviews/${id}?error=${encodeURIComponent(parsed.error)}`);
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { data: before } = await supabase
     .from("reviews")
     .select("listing_type, listing_slug, owner_reply")
@@ -101,7 +101,7 @@ export async function createReview(formData: FormData) {
   const parsed = reviewFields(formData);
   if ("error" in parsed) redirect(`/admin/reviews/new?error=${encodeURIComponent(parsed.error)}`);
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const id = crypto.randomUUID();
   const { error } = await supabase.from("reviews").insert({
     id,
@@ -124,7 +124,7 @@ export async function setReviewStatus(formData: FormData) {
   const back = text(formData.get("back")) || "/admin/reviews";
   if (!["pending", "approved", "rejected"].includes(status)) redirect(back);
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const update: Record<string, unknown> = { status };
   const shownDate = publishedAtFromDate(formData.get("published_date"));
   if (status === "approved" && shownDate) update.published_at = shownDate;
@@ -149,7 +149,7 @@ function allPhotoPaths(photos: ReviewPhoto[]): string[] {
 
 export async function deleteReview(formData: FormData) {
   const id = text(formData.get("id"));
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { data } = await supabase
     .from("reviews")
     .select("photos, listing_type, listing_slug")
@@ -172,7 +172,7 @@ export async function addReviewPhotos(id: string, photos: ReviewPhoto[]): Promis
   );
   if (bad) return { error: "Недопустимый путь к фото." };
 
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { data } = await supabase
     .from("reviews")
     .select("photos, listing_type, listing_slug")
@@ -194,7 +194,7 @@ export async function addReviewPhotos(id: string, photos: ReviewPhoto[]): Promis
 }
 
 export async function removeReviewPhoto(id: string, index: number): Promise<{ error?: string }> {
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { data } = await supabase
     .from("reviews")
     .select("photos, listing_type, listing_slug")

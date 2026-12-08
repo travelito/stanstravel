@@ -55,13 +55,13 @@ export default async function TransfersPage({ params }: { params: { locale: stri
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
         / {t(locale, "transfersTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-4">{t(locale, "transfersTitle")}</h1>
+      <h1 className="page-title mb-4">{t(locale, "transfersTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "transfersIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {transfers.map((tr, i) => (
@@ -78,7 +78,7 @@ export default async function TransfersPage({ params }: { params: { locale: stri
               />
             </Link>
             <Link href={`/${locale}/transfers/${tr.slug}`} className="block p-5">
-              <p className="font-mono text-xs text-turquoise uppercase tracking-wide">
+              <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
                 {tr.fromCity} → {tr.toCity} · {tr.transportType}
               </p>
               <h2 className="font-display text-lg mt-1">{tr.title[locale]}</h2>
@@ -99,7 +99,7 @@ export default async function TransfersPage({ params }: { params: { locale: stri
       </div>
       <p className="mt-10 text-sm text-ink/70">
         {t(locale, "transfersTrainPrompt")}{" "}
-        <Link href={`/${locale}/train-tickets`} className="text-turquoise hover:text-indigo">
+        <Link href={`/${locale}/train-tickets`} className="text-turquoiseDark hover:text-indigo">
           {t(locale, "trainTicketsTitle")}
         </Link>
       </p>

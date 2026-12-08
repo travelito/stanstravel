@@ -4,7 +4,7 @@
 
 export const REVIEW_BUCKET = "review-photos";
 export const MAX_REVIEW_PHOTOS = 5;
-export const MAX_REVIEW_PHOTO_BYTES = 100 * 1024;
+export const MAX_REVIEW_PHOTO_BYTES = 100_000;
 
 export type ReviewListingType = "tour" | "excursion" | "transfer" | "train_ticket";
 export type ReviewStatus = "pending" | "approved" | "rejected";

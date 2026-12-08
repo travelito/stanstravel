@@ -35,7 +35,9 @@ export function QuickContact({ locale }: { locale: Locale }) {
 
   return (
     <div
-      className="fixed z-30 right-4 sm:right-6 flex flex-col gap-2 sm:gap-3"
+      role="group"
+      aria-label={locale === "ru" ? "Быстрая связь" : "Quick contact"}
+      className="fixed z-30 right-3 sm:right-6 flex flex-col gap-2 sm:gap-3"
       style={{ bottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
     >
       {links.map((l) => (

@@ -8,284 +8,205 @@ import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 
 const SWIPE_THRESHOLD = 50;
-const HERO_SIZES = "(max-width: 640px) 100vw, 66vw";
-// Typical landscape-photo ratio, used only until a given slide's real
-// dimensions are known (see mobileRatios below).
 const FALLBACK_RATIO = 4 / 3;
 
 export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: string; locale: Locale }) {
   const [selected, setSelected] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
-  const isProgrammaticScroll = useRef(false);
-  // Mobile-only: each photo's real width/height ratio, filled in as slides
-  // load (fill-mode Image doesn't expose this any other way). The visible
-  // slide's own ratio drives the track's height, so every photo shows at
-  // its natural proportions at full width instead of being cropped into a
-  // shared fixed-height box.
   const [mobileRatios, setMobileRatios] = useState<Record<number, number>>({});
-  const mobileActiveRatio = mobileRatios[selected] ?? FALLBACK_RATIO;
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const programmaticScroll = useRef(false);
+  const activeRatio = mobileRatios[selected] ?? FALLBACK_RATIO;
+  const visibleThumbs = photos.slice(1, 5);
 
   const goTo = (index: number) => {
-    if (index < 0 || index >= photos.length) return;
-    setSelected(index);
+    if (index >= 0 && index < photos.length) setSelected(index);
   };
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxOpen(false);
-      if (e.key === "ArrowLeft") goTo(selected - 1);
-      if (e.key === "ArrowRight") goTo(selected + 1);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightboxOpen(false);
+      if (event.key === "ArrowLeft") goTo(selected - 1);
+      if (event.key === "ArrowRight") goTo(selected + 1);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightboxOpen, selected]);
 
-  // Keep the mobile swipe track in sync with `selected` when it changes from
-  // elsewhere (a desktop thumbnail click, lightbox arrows) — guarded so we
-  // don't fight the user's own in-progress swipe via the scroll handler below.
   useEffect(() => {
-    const el = mobileScrollRef.current;
-    if (!el) return;
-    const target = selected * el.clientWidth;
-    if (Math.abs(el.scrollLeft - target) > 10) {
-      isProgrammaticScroll.current = true;
-      el.scrollTo({ left: target, behavior: "auto" });
+    const element = mobileScrollRef.current;
+    if (!element) return;
+    const target = selected * element.clientWidth;
+    if (Math.abs(element.scrollLeft - target) > 10) {
+      programmaticScroll.current = true;
+      element.scrollTo({ left: target, behavior: "auto" });
       requestAnimationFrame(() => {
-        isProgrammaticScroll.current = false;
+        programmaticScroll.current = false;
       });
     }
   }, [selected]);
 
   const onMobileScroll = () => {
-    if (isProgrammaticScroll.current) return;
-    const el = mobileScrollRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const index = Math.round(el.scrollLeft / el.clientWidth);
+    if (programmaticScroll.current) return;
+    const element = mobileScrollRef.current;
+    if (!element || !element.clientWidth) return;
+    const index = Math.round(element.scrollLeft / element.clientWidth);
     if (index !== selected) setSelected(index);
   };
 
-  const onLightboxTouchStart = (e: React.TouchEvent) => {
-    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  const onTouchStart = (event: React.TouchEvent) => {
+    touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
   };
-  const onLightboxTouchEnd = (e: React.TouchEvent) => {
-    if (touchStart.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStart.current.x;
-    const dy = e.changedTouches[0].clientY - touchStart.current.y;
-    touchStart.current = null;
 
+  const onTouchEnd = (event: React.TouchEvent) => {
+    if (!touchStart.current) return;
+    const dx = event.changedTouches[0].clientX - touchStart.current.x;
+    const dy = event.changedTouches[0].clientY - touchStart.current.y;
+    touchStart.current = null;
     if (Math.abs(dy) > Math.abs(dx)) {
       if (dy > SWIPE_THRESHOLD) setLightboxOpen(false);
       return;
     }
     if (dx > SWIPE_THRESHOLD) goTo(selected - 1);
-    else if (dx < -SWIPE_THRESHOLD) goTo(selected + 1);
+    if (dx < -SWIPE_THRESHOLD) goTo(selected + 1);
   };
 
-  // Mount the previous/next photo alongside the selected one (invisible via
-  // opacity) so the browser starts fetching them immediately — clicking a
-  // thumbnail then just crossfades to an already-loaded image instead of
-  // waiting on a fresh request. Used by the desktop view and the lightbox.
-  const neighbors = [selected - 1, selected, selected + 1].filter((i) => i >= 0 && i < photos.length);
+  if (photos.length === 0) return null;
 
   return (
-    <div className={`sm:grid sm:gap-2 ${photos.length > 1 ? "sm:grid-cols-[2fr_1fr] sm:h-[420px]" : ""}`}>
-      {/* Mobile — native horizontal scroll-snap for a smooth, inertial swipe.
-          Track height follows the selected photo's own aspect ratio (see
-          mobileActiveRatio) instead of a fixed height, so each photo shows
-          at full width with no crop/zoom and no shared tall box. Capped at
-          max-h-[60vh] so portrait photos can't stretch the block down the
-          whole screen — object-contain then letterboxes instead of
-          cropping when that cap kicks in. */}
-      <div
-        className="relative max-h-[60vh] overflow-hidden rounded-xl bg-ink/5 sm:hidden"
-        style={{ aspectRatio: mobileActiveRatio }}
-      >
+    <>
+      <div className="relative overflow-hidden rounded-xl">
         <div
           ref={mobileScrollRef}
           onScroll={onMobileScroll}
-          className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+          className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto scroll-smooth bg-ink/5 sm:hidden"
+          style={{ aspectRatio: activeRatio, maxHeight: "60vh" }}
         >
-          {photos.map((photo, i) => (
+          {photos.map((photo, index) => (
             <button
-              key={photo.thumb + i}
+              key={photo.medium + index}
               type="button"
-              onClick={() => setLightboxOpen(true)}
-              aria-label="Открыть фото на весь экран"
-              className="relative h-full w-full flex-shrink-0 snap-center overflow-hidden"
+              onClick={() => { setSelected(index); setLightboxOpen(true); }}
+              aria-label={t(locale, "galleryOpenPhoto") + " " + (index + 1)}
+              className="relative h-full w-full flex-shrink-0 snap-center"
             >
               <Image
                 src={photo.medium}
-                alt={i === 0 ? alt : ""}
+                alt={index === 0 ? alt : ""}
                 fill
-                loading={i === 0 ? "eager" : "lazy"}
-                className="object-contain"
+                loading={index < 3 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
                 sizes="100vw"
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (!img.naturalWidth || !img.naturalHeight) return;
-                  setMobileRatios((prev) =>
-                    i in prev ? prev : { ...prev, [i]: img.naturalWidth / img.naturalHeight }
-                  );
+                className="object-contain"
+                onLoad={(event) => {
+                  const image = event.currentTarget;
+                  if (!image.naturalWidth || !image.naturalHeight) return;
+                  setMobileRatios((previous) => previous[index] ? previous : {
+                    ...previous,
+                    [index]: image.naturalWidth / image.naturalHeight,
+                  });
                 }}
               />
             </button>
           ))}
         </div>
-        {photos.length > 1 && (
-          <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-xs text-plaster">
-            {selected + 1} / {photos.length}
-          </span>
-        )}
-      </div>
 
-      {/* Desktop — main photo + side thumbnail column */}
-      <div className="relative hidden h-full w-full overflow-hidden rounded-xl sm:block">
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          aria-label="Открыть фото на весь экран"
-          className="absolute inset-0"
-        >
-          {neighbors.map((i) => (
-            <Image
-              key={i}
-              src={photos[i].full}
-              alt={i === selected ? alt : ""}
-              fill
-              loading="eager"
-              priority={i === 0}
-              className={`object-cover transition-opacity duration-150 ${
-                i === selected ? "opacity-100" : "opacity-0"
-              }`}
-              sizes={HERO_SIZES}
-            />
-          ))}
-        </button>
-
-        {photos.length > 1 && selected > 0 && (
+        <div className="hidden h-[420px] grid-cols-4 grid-rows-2 gap-2 sm:grid">
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              goTo(selected - 1);
-            }}
-            aria-label="Предыдущее фото"
-            className="absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-plaster backdrop-blur-sm transition-colors hover:bg-ink"
+            onClick={() => setLightboxOpen(true)}
+            aria-label={t(locale, "galleryOpenPhoto") + " " + (selected + 1)}
+            className={"relative overflow-hidden bg-ink/5 " + (photos.length > 1 ? "col-span-2 row-span-2" : "col-span-4 row-span-2")}
           >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            <Image src={photos[selected].medium} alt={alt} fill priority={selected === 0} sizes="(max-width: 1024px) 60vw, 640px" className="object-cover" />
           </button>
-        )}
-        {photos.length > 1 && selected < photos.length - 1 && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              goTo(selected + 1);
-            }}
-            aria-label="Следующее фото"
-            className="absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-ink/60 text-plaster backdrop-blur-sm transition-colors hover:bg-ink"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
-        )}
-
-        {photos.length > 1 && (
-          <span className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-full bg-ink/70 px-2.5 py-1 font-mono text-xs text-plaster">
-            {selected + 1} / {photos.length}
-          </span>
-        )}
-      </div>
-      {photos.length > 1 && (
-        <div className="hidden gap-2 pb-1 sm:flex sm:h-full sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:pb-0">
-          {photos.map((photo, i) => (
+          {visibleThumbs.map((photo, offset) => {
+            const index = offset + 1;
+            const isMoreTile = offset === 3 && photos.length > 5;
+            return (
+              <button
+                key={photo.medium + index}
+                type="button"
+                onClick={() => {
+                  setSelected(index);
+                  if (isMoreTile) setLightboxOpen(true);
+                }}
+                aria-label={isMoreTile ? t(locale, "gallerySeeAll") : t(locale, "galleryOpenPhoto") + " " + (index + 1)}
+                className="relative min-h-0 overflow-hidden bg-ink/5"
+              >
+                <Image src={photo.thumb} alt="" fill loading="eager" sizes="(max-width: 1024px) 22vw, 260px" className="object-cover transition-transform duration-300 hover:scale-[1.03]" />
+                {isMoreTile && (
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-ink/65 text-center text-sm font-medium text-plaster">
+                    <span className="text-2xl">+{photos.length - 5}</span>
+                    <span>{t(locale, "gallerySeeAll")}</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+          {photos.length > 1 && (
             <button
-              key={photo.thumb + i}
               type="button"
-              onClick={() => setSelected(i)}
-              aria-label={`Фото ${i + 1}`}
-              className={`relative h-16 w-20 flex-shrink-0 rounded-md overflow-hidden border-2 transition-colors sm:h-auto sm:w-full sm:min-h-[4.5rem] sm:flex-1 ${
-                i === selected ? "border-turquoise" : "border-transparent"
-              }`}
+              onClick={() => setLightboxOpen(true)}
+              className="absolute bottom-3 right-3 rounded-full bg-ink/75 px-3 py-2 text-xs font-medium text-plaster backdrop-blur-sm hover:bg-ink"
             >
-              <Image
-                src={photo.medium}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 80px, 25vw"
-              />
+              {t(locale, "gallerySeeAll")} · {photos.length}
             </button>
-          ))}
+          )}
+        </div>
+      </div>
+
+      {photos.length > 1 && (
+        <div className="mt-2 flex items-center justify-between font-mono text-xs text-ink/60 sm:hidden">
+          <span>{selected + 1} / {photos.length}</span>
+          <button type="button" onClick={() => setLightboxOpen(true)} className="underline underline-offset-4">
+            {t(locale, "gallerySeeAll")}
+          </button>
         </div>
       )}
 
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-50 bg-ink/95 flex items-center justify-center"
-          onTouchStart={onLightboxTouchStart}
-          onTouchEnd={onLightboxTouchEnd}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/95"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t(locale, "gallerySeeAll")}
         >
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            aria-label="Закрыть"
-            className="absolute top-4 right-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-ink text-plaster hover:bg-turquoise transition-colors z-10"
+            aria-label={t(locale, "galleryClose")}
+            className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-2xl text-plaster hover:bg-turquoise"
           >
             ×
           </button>
-
           {selected > 0 && (
-            <button
-              type="button"
-              onClick={() => goTo(selected - 1)}
-              aria-label="Предыдущее фото"
-              className="absolute left-2 sm:left-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-ink text-plaster hover:bg-turquoise transition-colors z-10"
-            >
-              ‹
+            <button type="button" onClick={() => goTo(selected - 1)} aria-label={t(locale, "galleryPrev")} className="absolute left-2 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-plaster hover:bg-turquoise sm:left-4">
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
           {selected < photos.length - 1 && (
-            <button
-              type="button"
-              onClick={() => goTo(selected + 1)}
-              aria-label="Следующее фото"
-              className="absolute right-2 sm:right-4 inline-flex items-center justify-center w-11 h-11 rounded-full bg-ink text-plaster hover:bg-turquoise transition-colors z-10"
-            >
-              ›
+            <button type="button" onClick={() => goTo(selected + 1)} aria-label={t(locale, "galleryNext")} className="absolute right-2 z-20 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-plaster hover:bg-turquoise sm:right-4">
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
-
-          <div className="relative w-full h-full max-w-5xl max-h-[85vh] mx-4">
-            {neighbors.map((i) => (
-              <Image
-                key={i}
-                src={photos[i].full}
-                alt={i === selected ? alt : ""}
-                fill
-                loading="eager"
-                className={`object-contain transition-opacity duration-150 ${
-                  i === selected ? "opacity-100" : "opacity-0"
-                }`}
-                sizes="100vw"
-              />
-            ))}
+          <div className="relative h-[82vh] w-full max-w-6xl px-4">
+            <Image key={selected} src={photos[selected].full} alt={alt} fill priority sizes="100vw" className="object-contain" />
           </div>
-
-          {photos.length > 1 && (
-            <div className="absolute bottom-4 inset-x-0 text-center font-mono text-sm text-plaster">
-              {selected + 1} {t(locale, "photoOf")} {photos.length}
-            </div>
-          )}
+          <div className="absolute bottom-4 inset-x-0 text-center font-mono text-sm text-plaster">
+            {selected + 1} {t(locale, "photoOf")} {photos.length}
+          </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

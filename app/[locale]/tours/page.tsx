@@ -58,13 +58,13 @@ export default async function ToursPage({
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <a href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </a>{" "}
         / {t(locale, "toursTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-8">{t(locale, "toursTitle")}</h1>
+      <h1 className="page-title mb-8">{t(locale, "toursTitle")}</h1>
       <h2 className="sr-only">{t(locale, "toursListHeading")}</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {tours.map((tour, i) => (

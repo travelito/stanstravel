@@ -67,7 +67,6 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
 
     setSending(true);
     try {
-      // Loaded on submit so the Supabase client is not part of the page load.
       const { supabase } = await import("@/lib/supabase");
       const id = crypto.randomUUID();
       const uploaded: ReviewPhoto[] = [];
@@ -120,7 +119,6 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-5" noValidate>
-      {/* Honeypot: invisible to people, tempting to bots. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
           Website
@@ -192,11 +190,7 @@ export function ReviewForm({ locale, targets }: { locale: Locale; targets: Revie
         <span>{t(locale, "reviewConsent")}</span>
       </label>
 
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
       <button
         type="submit"

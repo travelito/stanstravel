@@ -23,6 +23,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!isLocale(params.locale)) return {};
   const locale = params.locale as Locale;
+  const tours = await getAllTours();
+  const socialImage = tours.find((tour) => tour.photos[0]?.full)?.photos[0]?.full;
+
   return {
     title: `${t(locale, "siteName")} — ${t(locale, "tagline")}`,
     description: t(locale, "heroSubtitle"),
@@ -30,6 +33,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${t(locale, "siteName")} — ${t(locale, "tagline")}`,
       description: t(locale, "heroSubtitle"),
+      ...(socialImage ? { images: [{ url: socialImage }] } : {}),
       locale: locale === "ru" ? "ru_RU" : "en_US",
       type: "website",
     },
@@ -55,7 +59,8 @@ export default async function HomePage({
       <JsonLd data={jsonLd} />
 
       <section className="pt-10 pb-8 flex flex-col items-center text-center gap-4">
-        <h1 className="font-display text-3xl sm:text-4xl max-w-2xl">{t(locale, "heroTitle")}</h1>
+        <h1 className="page-title max-w-2xl">{t(locale, "heroTitle")}</h1>
+        <p className="max-w-2xl font-body text-base leading-relaxed text-ink/75 sm:text-lg">{t(locale, "heroSubtitle")}</p>
         <Link
           href={`/${locale}/tours`}
           className="inline-block bg-indigo text-plaster px-6 py-3 rounded-md font-body hover:bg-turquoise transition-colors"

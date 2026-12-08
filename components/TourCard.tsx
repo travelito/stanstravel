@@ -23,6 +23,7 @@ export function TourCard({
       duration={formatDuration(tour.duration, locale)}
       fromLabel={t(locale, "fromPrice")}
       price={tour.priceUsd}
+      priceUnit={t(locale, tour.pricingModel === "per_person" ? "perPerson" : "perGroup")}
       priority={priority}
     />
   );

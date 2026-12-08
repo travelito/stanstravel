@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { MAX_REVIEW_PHOTOS } from "@/lib/reviews";
@@ -43,7 +43,14 @@ export function ReviewPhotoPicker({
   const [items, setItems] = useState<Item[]>([]);
   const [limitMsg, setLimitMsg] = useState(false);
   const itemsRef = useRef<Item[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      for (const item of itemsRef.current) {
+        if (item.state === "ready") URL.revokeObjectURL(item.previewUrl);
+      }
+    };
+  }, []);
 
   const publish = (next: Item[]) => {
     itemsRef.current = next;
@@ -125,7 +132,6 @@ export function ReviewPhotoPicker({
       )}
       <div>
         <input
-          ref={inputRef}
           type="file"
           accept="image/*"
           multiple

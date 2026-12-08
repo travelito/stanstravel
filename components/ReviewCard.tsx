@@ -46,9 +46,9 @@ export function ReviewCard({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p className="font-display text-base">
           {review.authorName}
-          {review.authorCountry && <span className="font-body text-sm text-ink/60">, {review.authorCountry}</span>}
+          {review.authorCountry && <span className="font-body text-sm text-ink/70">, {review.authorCountry}</span>}
         </p>
-        <time dateTime={review.publishedAt ?? review.createdAt} className="font-mono text-xs text-ink/60">
+        <time dateTime={review.publishedAt ?? review.createdAt} className="font-mono text-xs text-ink/70">
           {date}
         </time>
       </div>
@@ -58,7 +58,7 @@ export function ReviewCard({
       {listing && (
         <p className={`mt-2 text-sm text-ink/70 ${compact ? "line-clamp-2" : ""}`}>
           {t(locale, TYPE_LABEL_KEY[listing.type])}:{" "}
-          <Link href={listing.href} className="text-turquoise hover:text-indigo">
+          <Link href={listing.href} className="text-turquoiseDark hover:text-indigo">
             {listing.title}
           </Link>
         </p>
@@ -67,7 +67,7 @@ export function ReviewCard({
         {review.body}
       </p>
       {compact && review.body.length > COMPACT_LONG_TEXT && (
-        <Link href={`/${locale}/reviews`} className="mt-1 inline-block font-mono text-xs text-turquoise hover:text-indigo">
+        <Link href={`/${locale}/reviews`} className="mt-1 inline-block font-mono text-xs text-turquoiseDark hover:text-indigo">
           {t(locale, "reviewsReadFull")}
         </Link>
       )}

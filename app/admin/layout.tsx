@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/supabase-server";
+import { isAdminUserId } from "@/lib/admin";
 import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
@@ -11,11 +14,28 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // The login page is public and must not be wrapped in the protected dashboard.
+  // Middleware marks this route on the forwarded request.
+  if (headers().get("x-admin-login-route") === "1") {
+    return (
+      <html lang="ru">
+        <body className="font-body min-h-screen flex flex-col bg-plaster text-ink">
+          {children}
+        </body>
+      </html>
+    );
+  }
+
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const email = (data?.claims as { email?: string } | undefined)?.email;
+  const claims = data?.claims as { sub?: string; email?: string } | undefined;
 
-  // Number of reviews waiting for approval, shown next to "Отзывы" in the menu.
+  if (!isAdminUserId(claims?.sub)) {
+    redirect(`/admin/login?error=${encodeURIComponent("У этой учётной записи нет прав администратора")}`);
+  }
+
+  const email = claims?.email;
+
   let pendingReviews = 0;
   if (email) {
     const { count } = await supabase
@@ -43,7 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             )}
           </div>
         </header>
-        {email && <AdminNav pendingReviews={pendingReviews} />}
+        <AdminNav pendingReviews={pendingReviews} />
         <main className="flex-1">{children}</main>
       </body>
     </html>

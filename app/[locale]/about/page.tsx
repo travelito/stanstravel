@@ -58,7 +58,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
   return (
     <div className="mx-auto max-w-3xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
@@ -71,7 +71,7 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
       <div className="grid sm:grid-cols-3 gap-6 mb-14">
         {reasons.map((r, i) => (
           <div key={i} className="border border-ink/10 rounded-lg p-5 bg-white/40">
-            <p className="font-mono text-xs text-turquoise mb-2">0{i + 1}</p>
+            <p className="font-mono text-xs text-turquoiseDark mb-2">0{i + 1}</p>
             <h2 className="font-display text-lg mb-2">{r.title}</h2>
             <p className="text-sm text-ink/70">{r.body}</p>
           </div>

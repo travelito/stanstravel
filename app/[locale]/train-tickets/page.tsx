@@ -54,13 +54,13 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
   return (
     <div className="mx-auto max-w-7xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
         </Link>{" "}
         / {t(locale, "trainTicketsTitle")}
       </nav>
-      <h1 className="font-display text-3xl mb-4">{t(locale, "trainTicketsTitle")}</h1>
+      <h1 className="page-title mb-4">{t(locale, "trainTicketsTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "trainTicketsIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {tickets.map((tt) => (
@@ -69,7 +69,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
             href={`/${locale}/train-tickets/${tt.slug}`}
             className="block border border-ink/10 rounded-lg p-5 bg-white/40 hover:border-turquoise transition-colors"
           >
-            <p className="font-mono text-xs text-turquoise uppercase tracking-wide">
+            <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
               {tt.fromCity} → {tt.toCity} · {tt.train}
             </p>
             <h2 className="font-display text-lg mt-1">{tt.title[locale]}</h2>
@@ -89,7 +89,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
       </div>
       <p className="mt-10 text-sm text-ink/70">
         {t(locale, "trainTicketsCarPrompt")}{" "}
-        <Link href={`/${locale}/transfers`} className="text-turquoise hover:text-indigo">
+        <Link href={`/${locale}/transfers`} className="text-turquoiseDark hover:text-indigo">
           {t(locale, "transfersTitle")}
         </Link>
       </p>

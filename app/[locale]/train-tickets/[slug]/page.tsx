@@ -8,6 +8,8 @@ import { t } from "@/lib/dictionary";
 import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTrainTickets, getTrainTicketBySlug } from "@/lib/data/train-tickets";
 import { ReviewsSection } from "@/components/ReviewsSection";
+import { whatsappNumber, telegramUsername } from "@/lib/contact";
+import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
 
 export async function generateStaticParams() {
   const tickets = await getAllTrainTickets();
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: { params: { locale: string; s
     title,
     description,
     alternates: localizedAlternates(`/train-tickets/${ticket.slug}`, locale),
-    openGraph: { title, description, locale: locale === "ru" ? "ru_RU" : "en_US", type: "website" },
+    openGraph: { title, description, images: [`/${locale}/opengraph-image.jpg`], locale: locale === "ru" ? "ru_RU" : "en_US", type: "website" },
   };
 }
 
@@ -44,6 +46,8 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
       name: ticket.title[locale],
       description,
       train: ticket.train,
+      fromCity: ticket.fromCity,
+      toCity: ticket.toCity,
     }),
     breadcrumbNode([
       { name: t(locale, "navHome"), url: pageUrl(locale) },
@@ -55,15 +59,15 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
   return (
     <article className="mx-auto max-w-3xl px-6 py-16">
       <JsonLd data={jsonLd} />
-      <nav aria-label="breadcrumb" className="text-sm text-ink/50 mb-6 font-mono">
+      <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">{t(locale, "navHome")}</Link>{" "}/{" "}
         <Link href={`/${locale}/train-tickets`} className="hover:text-turquoise">{t(locale, "navTrainTickets")}</Link>{" "}
         / {ticket.title[locale]}
       </nav>
-      <p className="font-mono text-xs text-turquoise uppercase tracking-wide">
+      <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
         {ticket.fromCity} → {ticket.toCity} · {ticket.train}
       </p>
-      <h1 className="font-display text-3xl mt-2">{ticket.title[locale]}</h1>
+      <h1 className="page-title mt-2">{ticket.title[locale]}</h1>
       <p className="mt-6 text-ink/90 leading-relaxed">{ticket.summary[locale]}</p>
       {(ticket.durationHours > 0 || ticket.priceUsd > 0) && (
         <div className="flex gap-6 mt-6 font-mono text-sm text-ink/70">
@@ -71,6 +75,27 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
           {ticket.priceUsd > 0 && <span className="text-indigo font-semibold">{t(locale, "fromPrice")} ${ticket.priceUsd}</span>}
         </div>
       )}
+      <div className="mt-8 flex flex-wrap gap-3" role="group" aria-label={locale === "ru" ? "Заказать билет на поезд" : "Book this train ticket"}>
+        <a
+          href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${ticket.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#25D366] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <WhatsAppIcon size={18} />
+          {t(locale, "orderViaWhatsapp")}
+        </a>
+        <a
+          href={`https://t.me/${telegramUsername}?text=${encodeURIComponent(`${t(locale, "bookingGreeting")} ${t(locale, "serviceOrderIntro")} ${ticket.title[locale]}`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#229ED9] px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+        >
+          <TelegramIcon size={18} />
+          {t(locale, "orderViaTelegram")}
+        </a>
+      </div>
+
       {sections.length > 0 && (
         <div className="mt-10 space-y-8">
           {sections.map((section, index) => (
@@ -88,7 +113,7 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
         </div>
       )}
       <ReviewsSection locale={locale} listingType="train_ticket" slug={ticket.slug} />
-      <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoise hover:text-indigo font-mono text-sm">
+      <Link href={`/${locale}/train-tickets`} className="inline-block mt-10 text-turquoiseDark hover:text-indigo font-mono text-sm">
         ← {t(locale, "trainTicketsTitle")}
       </Link>
     </article>

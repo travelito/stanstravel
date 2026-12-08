@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/auth/supabase-server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { revalidateTrainTicketPaths } from "@/lib/revalidate";
 import type { TrainTicketSection } from "@/lib/data/train-tickets";
 
@@ -51,7 +51,7 @@ function trainTicketPayload(formData: FormData) {
 
 export async function createTrainTicket(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.from("train_tickets").insert({ slug, ...trainTicketPayload(formData) });
   if (error) redirect(`/admin/train-tickets/new?error=${encodeURIComponent(error.message)}`);
   await revalidateTrainTicketPaths(slug);
@@ -60,7 +60,7 @@ export async function createTrainTicket(formData: FormData) {
 
 export async function updateTrainTicket(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   const { error } = await supabase.from("train_tickets")
     .update({ ...trainTicketPayload(formData), updated_at: new Date().toISOString().slice(0, 10) })
     .eq("slug", slug);
@@ -71,7 +71,7 @@ export async function updateTrainTicket(formData: FormData) {
 
 export async function deleteTrainTicket(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
-  const supabase = await createClient();
+  const supabase = await requireAdmin();
   await supabase.from("train_tickets").delete().eq("slug", slug);
   await revalidateTrainTicketPaths(slug);
   redirect("/admin/train-tickets");

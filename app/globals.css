@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Work Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: var(--font-fraunces), var(--font-noto-serif), Georgia, serif;
+  --font-body: var(--font-work-sans), var(--font-noto-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
 html {
@@ -44,4 +44,10 @@ body {
 :focus-visible {
   outline: 2px solid #2E9C97;
   outline-offset: 2px;
+}
+
+@layer components {
+  .page-title {
+    @apply font-display text-[2rem] font-semibold leading-tight text-ink sm:text-[2.5rem];
+  }
 }
