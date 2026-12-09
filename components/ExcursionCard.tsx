@@ -39,6 +39,7 @@ export function ExcursionCard({
       rating={rating}
       reviewCount={reviewCount}
       compactTitle
+      showInfoPanel
     />
   );
 }
