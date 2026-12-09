@@ -13,6 +13,14 @@ export type PhotoMigrationRecord = {
   photos: Photo[];
 };
 
+export type PhotoMigrationBackup = {
+  entity: PhotoMigrationRecord["entity"];
+  slug: string;
+  oldPhotos: Photo[];
+  newPhotos: Photo[];
+  completedAt: string;
+};
+
 async function requireAdmin() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -31,6 +39,43 @@ function isPhoto(value: unknown): value is Photo {
   return ["thumb", "medium", "full"].every(
     (key) => typeof photo[key] === "string" && (photo[key] as string).length > 0
   );
+}
+
+function validPhotoSet(value: unknown): value is Photo[] {
+  return Array.isArray(value) && value.length > 0 && value.length <= 10 && value.every(isPhoto);
+}
+
+function isMigrationPathSet(photos: Photo[], entity: PhotoMigrationRecord["entity"], slug: string) {
+  const prefix = "migration/" + entity + "/" + slug + "/";
+  return photos.every((photo) =>
+    ["thumb", "medium", "full"].every((key) =>
+      (photo[key as keyof Photo] as string).startsWith(prefix)
+    )
+  );
+}
+
+async function updatePhotos(
+  entity: PhotoMigrationRecord["entity"],
+  slug: string,
+  expectedPhotos: Photo[],
+  nextPhotos: Photo[]
+): Promise<{ error?: string }> {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from(entity)
+    .update({ photos: nextPhotos })
+    .eq("slug", slug)
+    .filter("photos", "eq", JSON.stringify(expectedPhotos))
+    .select("slug")
+    .maybeSingle();
+
+  if (error) return { error: "Не удалось обновить запись: " + error.message };
+  if (!data) return { error: "Ссылки в записи уже изменились. Обновите инвентарь; автоматическая перезапись отменена." };
+
+  if (entity === "tours") revalidateTourPaths(slug, false);
+  if (entity === "excursions") revalidateExcursionPaths(slug, false);
+  if (entity === "transfers") revalidateTransferPaths(slug, false);
+  return {};
 }
 
 export async function getPhotoMigrationInventory(): Promise<{
@@ -73,11 +118,11 @@ export async function getPhotoMigrationInventory(): Promise<{
       }
       const row = rawRow as { slug: string; photos: unknown; image?: string | null };
       if (Array.isArray(row.photos) && row.photos.length > 0) {
-        if (row.photos.some((photo: unknown) => !isPhoto(photo))) {
+        if (!validPhotoSet(row.photos)) {
           skippedRecords += 1;
           continue;
         }
-        const photos = row.photos as Photo[];
+        const photos = row.photos;
         if (photos.every((photo) => photo.full.startsWith("migration/" + entity + "/" + row.slug + "/"))) {
           alreadyMigratedRecords += 1;
           continue;
@@ -107,32 +152,30 @@ export async function replacePhotoMigrationRecord(
   if (!isPhotoMigrationEnabled()) {
     return { error: "Пакетная миграция отключена. Сейчас доступен только безопасный просмотр." };
   }
-  if (!slug || slug.length > 180 || !Array.isArray(expectedPhotos) || !Array.isArray(nextPhotos)) {
+  if (!slug || slug.length > 180 || !validPhotoSet(expectedPhotos) || !validPhotoSet(nextPhotos)) {
     return { error: "Некорректные данные миграции." };
   }
-  if (expectedPhotos.some((photo) => !isPhoto(photo)) || expectedPhotos.length !== nextPhotos.length || nextPhotos.some((photo) => !isPhoto(photo))) {
+  if (expectedPhotos.length !== nextPhotos.length || !isMigrationPathSet(nextPhotos, entity, slug)) {
     return { error: "Новая структура фотографий не прошла проверку." };
   }
-  if (nextPhotos.some((photo) => !["thumb", "medium", "full"].every((key) =>
-    (photo[key as keyof Photo] as string).startsWith("migration/" + entity + "/" + slug + "/")
-  ))) {
-    return { error: "Путь новой фотографии не прошёл проверку." };
+
+  return updatePhotos(entity, slug, expectedPhotos, nextPhotos);
+}
+
+/**
+ * Restore a single record from an exported/local backup manifest.
+ * The compare-and-swap condition ensures newer edits are never overwritten.
+ */
+export async function rollbackPhotoMigrationRecord(
+  backup: PhotoMigrationBackup
+): Promise<{ error?: string }> {
+  if (!backup || !["tours", "excursions", "transfers"].includes(backup.entity) ||
+      typeof backup.slug !== "string" || !backup.slug || backup.slug.length > 180 ||
+      !validPhotoSet(backup.oldPhotos) || !validPhotoSet(backup.newPhotos) ||
+      backup.oldPhotos.length !== backup.newPhotos.length ||
+      !isMigrationPathSet(backup.newPhotos, backup.entity, backup.slug)) {
+    return { error: "Файл резервной записи имеет неверный формат." };
   }
 
-  const supabase = await requireAdmin();
-  const { data, error } = await supabase
-    .from(entity)
-    .update({ photos: nextPhotos })
-    .eq("slug", slug)
-    .filter("photos", "eq", JSON.stringify(expectedPhotos))
-    .select("slug")
-    .maybeSingle();
-
-  if (error) return { error: "Не удалось обновить запись: " + error.message };
-  if (!data) return { error: "Запись изменилась после проверки. Обновите список и повторите." };
-
-  if (entity === "tours") revalidateTourPaths(slug, false);
-  if (entity === "excursions") revalidateExcursionPaths(slug, false);
-  if (entity === "transfers") revalidateTransferPaths(slug, false);
-  return {};
+  return updatePhotos(backup.entity, backup.slug, backup.newPhotos, backup.oldPhotos);
 }
