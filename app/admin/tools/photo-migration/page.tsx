@@ -1,10 +1,10 @@
-import { getPhotoMigrationInventory } from "@/app/admin/tools/photo-migration/actions";
+import { getPhotoMigrationInventory, getPhotoMigrationStats } from "@/app/admin/tools/photo-migration/actions";
 import { PhotoMigrationClient } from "@/components/admin/PhotoMigrationClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function PhotoMigrationPage() {
-  const inventory = await getPhotoMigrationInventory();
+  const [inventory, stats] = await Promise.all([getPhotoMigrationInventory(), getPhotoMigrationStats()]);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-12">
@@ -21,7 +21,7 @@ export default async function PhotoMigrationPage() {
         enabled={inventory.enabled}
         skippedRecords={inventory.skippedRecords}
         legacyImageRows={inventory.legacyImageRows}
-        alreadyMigratedRecords={inventory.alreadyMigratedRecords}
+        stats={stats}
       />
 
       <div className="border-t border-ink/10 pt-4 text-xs leading-5 text-ink/50">

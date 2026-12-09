@@ -13,6 +13,7 @@ import {
   listPhotoMigrationBackups,
   type PhotoMigrationBackup,
   type PhotoMigrationRecord,
+  type PhotoMigrationStats,
 } from "@/app/admin/tools/photo-migration/actions";
 
 const SPECS = [
@@ -31,13 +32,13 @@ export function PhotoMigrationClient({
   enabled,
   skippedRecords,
   legacyImageRows,
-  alreadyMigratedRecords,
+  stats,
 }: {
   records: PhotoMigrationRecord[];
   enabled: boolean;
   skippedRecords: number;
   legacyImageRows: number;
-  alreadyMigratedRecords: number;
+  stats: PhotoMigrationStats;
 }) {
   const [running, setRunning] = useState(false);
   const [rollingBack, setRollingBack] = useState(false);
@@ -218,28 +219,47 @@ export function PhotoMigrationClient({
     }
   }
 
-  const totalPhotos = records.reduce((sum, record) => sum + record.photos.length, 0);
-
   return (
     <section className="flex flex-col gap-5">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-md border border-ink/10 p-4">
-          <p className="text-xs text-ink/50">Записей с фотографиями</p>
-          <p className="mt-1 font-mono text-2xl">{records.length}</p>
+          <p className="text-xs text-ink/50">Всего фотографий</p>
+          <p className="mt-1 font-mono text-2xl">{stats.totalPhotos}</p>
+          <p className="mt-1 text-xs text-ink/50">{stats.totalRecords} карточек</p>
         </div>
         <div className="rounded-md border border-ink/10 p-4">
-          <p className="text-xs text-ink/50">Наборов фотографий</p>
-          <p className="mt-1 font-mono text-2xl">{totalPhotos}</p>
+          <p className="text-xs text-ink/50">Оптимизировано фотографий</p>
+          <p className="mt-1 font-mono text-2xl">{stats.optimizedPhotos}</p>
+          <p className="mt-1 text-xs text-ink/50">{stats.optimizedRecords} карточек</p>
         </div>
         <div className="rounded-md border border-ink/10 p-4">
-          <p className="text-xs text-ink/50">Уже оптимизировано</p>
-          <p className="mt-1 font-mono text-2xl">{alreadyMigratedRecords}</p>
+          <p className="text-xs text-ink/50">Осталось оптимизировать</p>
+          <p className="mt-1 font-mono text-2xl">{stats.remainingPhotos}</p>
+          <p className="mt-1 text-xs text-ink/50">{stats.remainingRecords} карточек</p>
         </div>
         <div className="rounded-md border border-ink/10 p-4">
-          <p className="text-xs text-ink/50">Целевой размер вариантов</p>
-          <p className="mt-1 font-mono text-2xl">20 / 60 / 100 KB</p>
+          <p className="text-xs text-ink/50">Резервные копии</p>
+          <p className="mt-1 font-mono text-2xl">{stats.completedBackupRecords} / {stats.totalRecords}</p>
+          <p className="mt-1 text-xs text-ink/50">карточек с фотографиями</p>
         </div>
       </div>
+
+      {stats.recordsWithoutBackup > 0 && (
+        <div className="rounded-md border border-clay/30 p-4 text-sm">
+          <p className="font-medium">Неполное покрытие резервными копиями</p>
+          <p className="mt-1 text-ink/70">
+            Для {stats.recordsWithoutBackup} оптимизированных карточек нет завершённого резервного соответствия в Supabase. Не запускайте повторную миграцию этих фотографий. Исходные файлы сохранены; восстановление точных старых ссылок требует отдельной сверки.
+          </p>
+        </div>
+      )}
+      {(stats.legacyImageRows > 0 || stats.invalidPhotoRecords > 0) && (
+        <div className="rounded-md border border-clay/30 p-4 text-sm">
+          <p className="font-medium">Записи вне стандартной миграции</p>
+          <p className="mt-1 text-ink/70">
+            Legacy-поле image: {stats.legacyImageRows}. Записи с некорректным массивом фотографий: {stats.invalidPhotoRecords}. Они не включены в общий счётчик наборов фотографий.
+          </p>
+        </div>
+      )}
 
       {(skippedRecords > 0 || legacyImageRows > 0) && (
         <div className="rounded-md border border-clay/30 p-4 text-sm">
