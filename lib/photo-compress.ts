@@ -178,7 +178,8 @@ export async function processImageVariants(
 
   let image: DecodedImage;
   try {
-    const normalized = await normalizeInput(file);\n    image = await decodeImage(normalized);
+    const normalized = await normalizeInput(file);
+    image = await decodeImage(normalized);
   } catch {
     throw new ImageProcessingError("decode");
   }
