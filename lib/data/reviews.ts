@@ -10,6 +10,8 @@ import {
 
 export { REVIEWS_PAGE_SIZE } from "@/lib/data/reviews-constants";
 
+export type ReviewStats = { count: number; average: number | null };
+
 type Scope = { listingType?: ReviewListingType; listingSlug?: string };
 
 function scoped<T extends { eq: (c: string, v: string) => T }>(query: T, scope: Scope): T {
@@ -41,7 +43,7 @@ export async function getApprovedReviews(
 }
 
 // Number of approved reviews and their average rating (null when none).
-export async function getReviewStats(scope: Scope): Promise<{ count: number; average: number | null }> {
+export async function getReviewStats(scope: Scope): Promise<ReviewStats> {
   const query = supabase.from("reviews").select("rating").eq("status", "approved").limit(5000);
   const { data, error } = await scoped(query, scope);
   if (error || !data || data.length === 0) {
