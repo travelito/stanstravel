@@ -42,7 +42,7 @@ function isPhoto(value: unknown): value is Photo {
 }
 
 function validPhotoSet(value: unknown): value is Photo[] {
-  return Array.isArray(value) && value.length <= 10 && value.every(isPhoto);
+  return Array.isArray(value) && value.length > 0 && value.length <= 10 && value.every(isPhoto);
 }
 
 function isMigrationPathSet(photos: Photo[], entity: PhotoMigrationRecord["entity"], slug: string) {
