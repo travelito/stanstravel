@@ -6,6 +6,7 @@ import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTrainTickets } from "@/lib/data/train-tickets";
+import { getReviewStats } from "@/lib/data/reviews";
 import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
@@ -32,6 +33,10 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
   const tickets = await getAllTrainTickets();
+  const reviewStatsEntries = await Promise.all(
+    tickets.map(async (ticket) => [ticket.slug, await getReviewStats({ listingType: "train_ticket", listingSlug: ticket.slug })] as const)
+  );
+  const reviewStats = new Map(reviewStatsEntries);
 
   const faq = getFaqSection(locale, "trainTickets");
 
@@ -63,7 +68,9 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
       <h1 className="page-title mb-4">{t(locale, "trainTicketsTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "trainTicketsIntro")}</p>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tickets.map((tt) => (
+        {tickets.map((tt) => {
+          const stats = reviewStats.get(tt.slug);
+          return (
           <Link
             key={tt.slug}
             href={`/${locale}/train-tickets/${tt.slug}`}
@@ -74,6 +81,15 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
             </p>
             <h2 className="font-display text-lg mt-1">{tt.title[locale]}</h2>
             <p className="text-sm text-ink/70 mt-2">{tt.summary[locale]}</p>
+            <div className="mt-3 flex items-center gap-2 text-sm">
+              {stats && stats.count > 0 && stats.average !== null ? (
+                <>
+                  <span className="tracking-tight text-amber-500" aria-label={locale === "ru" ? "Рейтинг" : "Rating"}>★★★★★</span>
+                  <span className="font-semibold text-ink">{stats.average.toFixed(1)}</span>
+                  <span className="text-ink/55">({stats.count} {locale === "ru" ? "отзывов" : "reviews"})</span>
+                </>
+              ) : <span className="text-xs text-ink/50">{locale === "ru" ? "Пока без отзывов" : "No reviews yet"}</span>}
+            </div>
             {(tt.durationHours > 0 || tt.priceUsd > 0) && (
               <div className="flex justify-between mt-4 font-mono text-sm">
                 <span>{tt.durationHours > 0 && `${tt.durationHours} ${t(locale, "hours")}`}</span>
@@ -85,7 +101,8 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
               </div>
             )}
           </Link>
-        ))}
+          );
+        })}
       </div>
       <p className="mt-10 text-sm text-ink/70">
         {t(locale, "trainTicketsCarPrompt")}{" "}

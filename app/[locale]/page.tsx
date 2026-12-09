@@ -4,6 +4,7 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
 import { getAllTours } from "@/lib/data/tours";
+import { getReviewStats } from "@/lib/data/reviews";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { TourCard } from "@/components/TourCard";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
@@ -47,9 +48,13 @@ export default async function HomePage({
 }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
-  const tours = await getAllTours();
-  const excursions = await getAllExcursions();
-
+  const [tours, excursions] = await Promise.all([getAllTours(), getAllExcursions()]);
+  const [tourStatsEntries, excursionStatsEntries] = await Promise.all([
+    Promise.all(tours.map(async (tour) => [tour.slug, await getReviewStats({ listingType: "tour", listingSlug: tour.slug })] as const)),
+    Promise.all(excursions.map(async (excursion) => [excursion.slug, await getReviewStats({ listingType: "excursion", listingSlug: excursion.slug })] as const)),
+  ]);
+  const tourStats = new Map(tourStatsEntries);
+  const excursionStats = new Map(excursionStatsEntries);
   const excursionsByCity = groupExcursionsByCity(excursions, locale);
 
   const jsonLd = graph(organizationNode(locale), websiteNode(locale));
@@ -77,11 +82,14 @@ export default async function HomePage({
           tabIndex={0}
           className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-3"
         >
-          {tours.map((tour, i) => (
+          {tours.map((tour, i) => {
+            const stats = tourStats.get(tour.slug);
+            return (
             <div key={tour.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
-              <TourCard tour={tour} locale={locale} priority={i === 0} />
+              <TourCard tour={tour} locale={locale} priority={i === 0} rating={stats?.average} reviewCount={stats?.count ?? 0} />
             </div>
-          ))}
+            );
+          })}
         </div>
         <div className="mt-6 flex justify-center">
           <Link
@@ -94,7 +102,7 @@ export default async function HomePage({
       </section>
 
       {excursionsByCity.map(([city, items]) => (
-        <CityExcursionRow key={city} city={city} excursions={items} locale={locale} />
+        <CityExcursionRow key={city} city={city} excursions={items} locale={locale} reviewStats={excursionStats} />
       ))}
 
       <HomeReviews locale={locale} />
