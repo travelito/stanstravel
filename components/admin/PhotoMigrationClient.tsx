@@ -7,6 +7,10 @@ import { photoPublicUrl, type Photo } from "@/lib/storage";
 import {
   replacePhotoMigrationRecord,
   rollbackPhotoMigrationRecord,
+  createPhotoMigrationBackup,
+  completePhotoMigrationBackup,
+  deletePendingPhotoMigrationBackup,
+  listPhotoMigrationBackups,
   type PhotoMigrationBackup,
   type PhotoMigrationRecord,
 } from "@/app/admin/tools/photo-migration/actions";
@@ -16,32 +20,10 @@ const SPECS = [
   { key: "medium", maxDimension: 768, maxBytes: 60_000, minDimension: 480 },
   { key: "full", maxDimension: 1280, maxBytes: 100_000, minDimension: 640 },
 ] as const;
-const BACKUP_KEY = "stanstravel-photo-migration-backups-v1";
-
 function makeToken() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : Date.now() + "-" + Math.random().toString(36).slice(2, 10);
-}
-
-function readBackups(): PhotoMigrationBackup[] {
-  try {
-    const raw = window.localStorage.getItem(BACKUP_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed as PhotoMigrationBackup[] : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveBackups(backups: PhotoMigrationBackup[]) {
-  try {
-    window.localStorage.setItem(BACKUP_KEY, JSON.stringify(backups));
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export function PhotoMigrationClient({
@@ -64,19 +46,17 @@ export function PhotoMigrationClient({
   const [errors, setErrors] = useState<string[]>([]);
   const [finished, setFinished] = useState(false);
   const [backups, setBackups] = useState<PhotoMigrationBackup[]>([]);
-  const [backupStorageWarning, setBackupStorageWarning] = useState(false);
   const batchRecords = records.slice(0, 10);
 
   useEffect(() => {
-    setBackups(readBackups());
+    void listPhotoMigrationBackups().then((result) => {
+      if (result.error) {
+        setErrors((previous) => [...previous, result.error!]);
+        return;
+      }
+      setBackups(result.backups);
+    });
   }, []);
-
-  function persistBackups(next: PhotoMigrationBackup[]) {
-    setBackups(next);
-    const saved = saveBackups(next);
-    setBackupStorageWarning(!saved);
-    return saved;
-  }
 
   async function migrateRecord(record: PhotoMigrationRecord): Promise<boolean> {
     const supabase = createClient();
@@ -116,23 +96,35 @@ export function PhotoMigrationClient({
         nextPhotos.push(paths);
       }
 
-      const result = await replacePhotoMigrationRecord(
-        record.entity,
-        record.slug,
-        record.photos,
-        nextPhotos
+      const backupResult = await createPhotoMigrationBackup(
+        record.entity, record.slug, record.photos, nextPhotos
       );
-      if (result.error) throw new Error(result.error);
+      if (backupResult.error || !backupResult.backup) {
+        throw new Error(backupResult.error ?? "Не удалось создать резервную запись.");
+      }
+      const backup = backupResult.backup;
+      setBackups((previous) => [...previous, backup]);
 
-      const backup: PhotoMigrationBackup = {
-        entity: record.entity,
-        slug: record.slug,
-        oldPhotos: record.photos,
-        newPhotos: nextPhotos,
-        completedAt: new Date().toISOString(),
-      };
-      const nextBackups = [...readBackups(), backup];
-      return persistBackups(nextBackups);
+      const result = await replacePhotoMigrationRecord(
+        record.entity, record.slug, record.photos, nextPhotos
+      );
+      if (result.error) {
+        const cleanupBackup = await deletePendingPhotoMigrationBackup(backup.id);
+        if (cleanupBackup.error) {
+          throw new Error(result.error + " " + cleanupBackup.error);
+        }
+        setBackups((previous) => previous.filter((item) => item.id !== backup.id));
+        throw new Error(result.error);
+      }
+
+      const completedBackup = await completePhotoMigrationBackup(backup.id);
+      if (completedBackup.error) {
+        throw new Error("Фотографии обновлены, резервная копия уже находится в Supabase со статусом pending. " + completedBackup.error + " Не запускайте эту запись повторно; проверьте журнал.");
+      }
+      setBackups((previous) => previous.map((item) =>
+        item.id === backup.id ? { ...item, status: "completed", completedAt: new Date().toISOString() } : item
+      ));
+      return true;
     } catch (error) {
       if (uploadedPaths.length) {
         const { error: cleanupError } = await supabase.storage.from("listing-photos").remove(uploadedPaths);
@@ -212,11 +204,8 @@ export function PhotoMigrationClient({
           ": ссылки восстановлены, но новые файлы не удалены: " + error.message]);
       }
 
-      const next = readBackups().filter((item) =>
-        !(item.entity === backup.entity && item.slug === backup.slug &&
-          item.completedAt === backup.completedAt)
-      );
-      persistBackups(next);
+      const refreshed = await listPhotoMigrationBackups();
+      if (!refreshed.error) setBackups(refreshed.backups);
     } catch (error) {
       setErrors((previous) => [...previous, "Откат " + backup.entity + " / " + backup.slug +
         ": " + (error instanceof Error ? error.message : "Неизвестная ошибка.")]);
@@ -304,22 +293,19 @@ export function PhotoMigrationClient({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="font-medium">Резервные соответствия: {backups.length}</p>
-              <p className="mt-1 text-ink/60">Скачайте файл и сохраните его отдельно до завершения проверки сайта.</p>
+              <p className="mt-1 text-ink/60">Резервные соответствия автоматически хранятся в Supabase и не зависят от браузера.</p>
             </div>
             <button type="button" onClick={downloadBackup} className="rounded-md border border-ink/20 px-3 py-2 hover:bg-ink/5">
               Скачать резервный JSON
             </button>
           </div>
-          {backupStorageWarning && (
-            <p className="mt-2 text-clay">Браузер не смог сохранить резервные данные локально. Скачайте JSON сейчас, прежде чем продолжать.</p>
-          )}
           <ul className="mt-3 space-y-2">
-            {backups.map((backup) => (
+            {backups.filter((backup) => backup.status !== "rolled_back").map((backup) => (
               <li key={backup.entity + "/" + backup.slug + "/" + backup.completedAt} className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-2">
-                <span>{backup.entity} / {backup.slug}</span>
+                <span>{backup.entity} / {backup.slug} <span className="text-ink/50">({backup.status})</span></span>
                 <button
                   type="button"
-                  disabled={running || rollingBack}
+                  disabled={running || rollingBack || backup.status !== "completed"}
                   onClick={() => void rollbackOne(backup)}
                   className="rounded border border-red-700/30 px-2 py-1 text-red-800 disabled:opacity-40"
                 >
