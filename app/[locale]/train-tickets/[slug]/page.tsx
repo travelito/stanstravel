@@ -57,7 +57,7 @@ export default async function TrainTicketDetailPage({ params }: { params: { loca
   );
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-16">
+    <article className="mx-auto w-full max-w-6xl px-6 py-10 sm:px-8 sm:py-12">
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">{t(locale, "navHome")}</Link>{" "}/{" "}
