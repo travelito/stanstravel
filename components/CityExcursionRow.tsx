@@ -25,23 +25,16 @@ export function CityExcursionRow({
           {t(locale, "seeAllExcursionsIn")} {cityLabelIn(city, locale)} →
         </Link>
       </div>
-      <div className="relative">
-        <div
-          role="region"
-          aria-label={`${locale === "ru" ? "Экскурсии по городу" : "Excursions in"} ${cityLabel(city, locale)}`}
-          tabIndex={0}
-          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-3"
-        >
-          {excursions.map((excursion) => (
-            <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
-              <ExcursionCard excursion={excursion} locale={locale} />
-            </div>
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-plaster to-transparent sm:hidden"
-        />
+      <div
+        role="region"
+        aria-label={`${locale === "ru" ? "Экскурсии по городу" : "Excursions in"} ${cityLabel(city, locale)}`}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {excursions.map((excursion) => (
+          <div key={excursion.slug} className="min-w-0">
+            <ExcursionCard excursion={excursion} locale={locale} />
+          </div>
+        ))}
       </div>
     </section>
   );
