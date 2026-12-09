@@ -65,6 +65,7 @@ export function PhotoMigrationClient({
   const [finished, setFinished] = useState(false);
   const [backups, setBackups] = useState<PhotoMigrationBackup[]>([]);
   const [backupStorageWarning, setBackupStorageWarning] = useState(false);
+  const testRecords = records.slice(0, 3);
 
   useEffect(() => {
     setBackups(readBackups());
@@ -148,7 +149,6 @@ export function PhotoMigrationClient({
 
   async function startMigration() {
     if (!enabled || running || rollingBack || finished || records.length === 0) return;
-    const testRecords = records.slice(0, 3);
     if (!window.confirm(
       "Запустить ТЕСТОВУЮ оптимизацию только для первых " + testRecords.length + " записей? Остальные " +
       Math.max(0, records.length - testRecords.length) + " записей не будут затронуты. Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Резервные соответствия сохраняются в этом браузере — после завершения скачайте JSON-файл."
