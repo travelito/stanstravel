@@ -25,6 +25,8 @@ export function ExcursionCard({
       price={excursion.priceUsd}
       priceUnit={t(locale, excursion.pricingModel === "per_person" ? "perPerson" : "perGroup")}
       priority={priority}
+      shareLabel={t(locale, "share")}
+      locale={locale}
     />
   );
 }

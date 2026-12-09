@@ -12,7 +12,6 @@ import { getAllTours, getTourBySlug } from "@/lib/data/tours";
 import { tourPaceQuickInfoItem } from "@/lib/tour-pace";
 import { ListingImage } from "@/components/ListingImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
-import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
 import { RelatedTours } from "@/components/RelatedTours";
 import { ReviewsSection } from "@/components/ReviewsSection";
@@ -124,7 +123,6 @@ export default async function TourDetailPage({
               <QuickInfoRow items={quickInfoItems} />
             </div>
           </div>
-          <ShareButton label={t(locale, "share")} locale={locale} />
         </div>
 
         <div className="order-1 sm:order-2 sm:mt-6">
@@ -203,6 +201,8 @@ export default async function TourDetailPage({
               kindLabel={t(locale, "bookingLabelTour")}
               pricing={pricing}
               locale={locale}
+              shareLabel={t(locale, "share")}
+              shareUrl={`/${locale}/tours/${tour!.slug}`}
             />
           </div>
         </aside>

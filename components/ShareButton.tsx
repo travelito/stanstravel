@@ -24,7 +24,7 @@ function LinkIcon() {
   );
 }
 
-export function ShareButton({ label, locale }: { label: string; locale: Locale }) {
+export function ShareButton({ label, locale, url: shareUrl, title: shareTitle }: { label: string; locale: Locale; url?: string; title?: string }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -48,8 +48,8 @@ export function ShareButton({ label, locale }: { label: string; locale: Locale }
   }, [open]);
 
   async function handleShare() {
-    const url = window.location.href;
-    const title = document.title;
+    const url = shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href;
+    const title = shareTitle ?? document.title;
 
     if (navigator.share) {
       try {
@@ -65,7 +65,8 @@ export function ShareButton({ label, locale }: { label: string; locale: Locale }
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      const url = shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href;
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => {
         setCopied(false);
@@ -76,17 +77,19 @@ export function ShareButton({ label, locale }: { label: string; locale: Locale }
     }
   }
 
+  const getShareUrl = () => shareUrl ? new URL(shareUrl, window.location.origin).toString() : window.location.href;
+  const getShareTitle = () => shareTitle ?? document.title;
   const whatsappHref = () =>
-    `https://api.whatsapp.com/send?text=${encodeURIComponent(`${document.title} ${window.location.href}`)}`;
+    `https://api.whatsapp.com/send?text=${encodeURIComponent(`${getShareTitle()} ${getShareUrl()}`)}`;
   const telegramHref = () =>
-    `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(
-      document.title
+    `https://t.me/share/url?url=${encodeURIComponent(getShareUrl())}&text=${encodeURIComponent(
+      getShareTitle()
     )}`;
 
   return (
     <div className="relative" ref={containerRef}>
       <button
-        onClick={handleShare}
+        onClick={(event) => { event.preventDefault(); event.stopPropagation(); void handleShare(); }}
         aria-label={label}
         title={label}
         aria-haspopup="menu"

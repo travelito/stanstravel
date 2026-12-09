@@ -13,7 +13,6 @@ import { getAllExcursions, getExcursionBySlug } from "@/lib/data/excursions";
 import { tourPaceQuickInfoItem } from "@/lib/tour-pace";
 import { ListingImage } from "@/components/ListingImage";
 import { PhotoGallery } from "@/components/PhotoGallery";
-import { ShareButton } from "@/components/ShareButton";
 import { BookingForm } from "@/components/BookingForm";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { RelatedExcursions } from "@/components/RelatedExcursions";
@@ -138,7 +137,6 @@ export default async function ExcursionDetailPage({
                 {excursion!.title[locale]}
               </h1>
             </div>
-            <ShareButton label={t(locale, "share")} locale={locale} />
           </div>
           <div className="mt-3">
             <QuickInfoRow items={quickInfoItems} />
@@ -214,6 +212,8 @@ export default async function ExcursionDetailPage({
               kindLabel={t(locale, "bookingLabelExcursion")}
               pricing={pricing}
               locale={locale}
+              shareLabel={t(locale, "share")}
+              shareUrl={`/${locale}/excursions/${excursion!.slug}`}
             />
           </div>
         </aside>
