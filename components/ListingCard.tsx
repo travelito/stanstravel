@@ -12,13 +12,14 @@ export function ListingCard({
   href, photos, imageAlt, eyebrow, title, duration, fromLabel, price, priceUnit,
   priority, shareLabel, locale, summary, pricingModel, priceTiers, tourType,
   included, rating, reviewCount, compactTitle = false, showInfoPanel = false,
+  listingKind = "excursion",
 }: {
   href: string; photos: Photo[]; imageAlt: string; eyebrow: string; title: string;
   duration: string; fromLabel: string; price: number; priceUnit: string;
   priority?: boolean; shareLabel: string; locale: Locale; summary?: string;
   pricingModel?: PricingModel; priceTiers?: PriceTier[] | null; tourType?: string | null;
   included?: string[]; rating?: number | null; reviewCount?: number;
-  compactTitle?: boolean; showInfoPanel?: boolean;
+  compactTitle?: boolean; showInfoPanel?: boolean; listingKind?: "tour" | "excursion";
 }) {
   const isRu = locale === "ru";
   const hasTierTable = showInfoPanel && pricingModel === "group" && (priceTiers?.length ?? 0) > 0;
@@ -90,7 +91,7 @@ export function ListingCard({
         {showInfoPanel ? (
           <div className="mt-auto mt-4 border-t border-ink/10 pt-3">
             <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink/60">
-              <span>{isRu ? "Стоимость экскурсии" : "Excursion price"}</span>
+              <span>{listingKind === "tour" ? (isRu ? "Стоимость тура" : "Tour price") : (isRu ? "Стоимость экскурсии" : "Excursion price")}</span>
               <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-sm font-semibold text-ink/75">/ {priceUnit}</span></span>
             </p>
             <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">{t(locale, "viewDetails")}</Link>
