@@ -3,16 +3,19 @@ import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { cityLabel, cityLabelIn } from "@/lib/cities";
 import type { Excursion } from "@/lib/data/excursions";
+import type { ReviewStats } from "@/lib/data/reviews";
 import { ExcursionCard } from "@/components/ExcursionCard";
 
 export function CityExcursionRow({
   city,
   excursions,
   locale,
+  reviewStats,
 }: {
   city: string;
   excursions: Excursion[];
   locale: Locale;
+  reviewStats?: Map<string, ReviewStats>;
 }) {
   return (
     <section className="py-8">
@@ -34,7 +37,12 @@ export function CityExcursionRow({
         >
           {excursions.map((excursion) => (
             <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
-              <ExcursionCard excursion={excursion} locale={locale} />
+              <ExcursionCard
+                excursion={excursion}
+                locale={locale}
+                rating={reviewStats?.get(excursion.slug)?.average}
+                reviewCount={reviewStats?.get(excursion.slug)?.count ?? 0}
+              />
             </div>
           ))}
         </div>
