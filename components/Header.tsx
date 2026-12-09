@@ -15,7 +15,7 @@ export function Header({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-plaster/95 backdrop-blur-sm lg:relative lg:top-auto">
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-plaster/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl px-4 py-2 flex items-center justify-between sm:px-6 sm:py-5 lg:py-5">
         <Link
           href={`/${locale}`}
