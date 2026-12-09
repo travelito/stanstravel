@@ -304,6 +304,7 @@ export async function getPhotoMigrationStats(): Promise<PhotoMigrationStats> {
   let remainingPhotos = 0;
   let legacyImageRows = 0;
   let invalidPhotoRecords = 0;
+  const optimizedKeys = new Set<string>();
 
   for (const entity of ["tours", "excursions", "transfers"] as const) {
     const result = entity === "transfers"
@@ -335,8 +336,10 @@ export async function getPhotoMigrationStats(): Promise<PhotoMigrationStats> {
       optimizedPhotos += migratedCount;
       remainingPhotos += row.photos.length - migratedCount;
 
-      if (migratedCount === row.photos.length) optimizedRecords += 1;
-      else remainingRecords += 1;
+      if (migratedCount === row.photos.length) {
+        optimizedRecords += 1;
+        optimizedKeys.add(entity + "/" + row.slug);
+      } else remainingRecords += 1;
     }
   }
 
@@ -349,7 +352,7 @@ export async function getPhotoMigrationStats(): Promise<PhotoMigrationStats> {
   }
 
   const backedUp = new Set((backupResult.data ?? []).map((row) => row.entity + "/" + row.slug));
-  const recordsWithoutBackup = Math.max(0, optimizedRecords - backedUp.size);
+  const recordsWithoutBackup = [...optimizedKeys].filter((key) => !backedUp.has(key)).length;
 
   return {
     totalRecords,
