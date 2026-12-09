@@ -20,7 +20,7 @@ export default async function EditTransferPage({
   if (!transfer) notFound();
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
+    <div className="mx-auto w-full max-w-[1440px] px-6 py-10 sm:px-8 sm:py-12">
       <AdminBackLink href="/admin/transfers" label="Все трансферы" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Трансфер: {transfer.title.ru}</h1>
