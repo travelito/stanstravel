@@ -17,7 +17,7 @@ export function ExcursionForm({
   const isEdit = Boolean(excursion);
 
   return (
-    <div className="flex flex-col gap-8 max-w-2xl">
+    <div className="flex flex-col gap-8 max-w-none">
       <div>
         <p className="text-sm font-medium mb-3">Фото (до 10)</p>
         <PhotoUploader slug={excursion?.slug} entity="excursions" initialPhotos={excursion?.photos ?? []} />
