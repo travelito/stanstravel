@@ -5,6 +5,7 @@ import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllTours } from "@/lib/data/tours";
+import { getReviewStats } from "@/lib/data/reviews";
 import { TourCard } from "@/components/TourCard";
 import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
@@ -37,6 +38,14 @@ export default async function ToursPage({
   const locale = params.locale as Locale;
   const tours = await getAllTours();
 
+  const reviewStatsEntries = await Promise.all(
+    tours.map(async (tour) => {
+      const stats = await getReviewStats({ listingType: "tour", listingSlug: tour.slug });
+      return [tour.slug, stats] as const;
+    })
+  );
+  const reviewStats = new Map(reviewStatsEntries);
+
   const faq = getFaqSection(locale, "tours");
 
   const jsonLd = graph(
@@ -67,9 +76,19 @@ export default async function ToursPage({
       <h1 className="page-title mb-8">{t(locale, "toursTitle")}</h1>
       <h2 className="sr-only">{t(locale, "toursListHeading")}</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {tours.map((tour, i) => (
-          <TourCard key={tour.slug} tour={tour} locale={locale} priority={i === 0} />
-        ))}
+        {tours.map((tour, i) => {
+          const stats = reviewStats.get(tour.slug);
+          return (
+            <TourCard
+              key={tour.slug}
+              tour={tour}
+              locale={locale}
+              priority={i === 0}
+              rating={stats?.average}
+              reviewCount={stats?.count ?? 0}
+            />
+          );
+        })}
       </div>
       <FAQSection section={faq} />
     </div>
