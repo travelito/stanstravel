@@ -17,7 +17,7 @@ export function TourForm({
   const isEdit = Boolean(tour);
 
   return (
-    <div className="flex flex-col gap-8 max-w-2xl">
+    <div className="flex flex-col gap-8 max-w-none">
       <div>
         <p className="text-sm font-medium mb-3">Фото (до 10)</p>
         <PhotoUploader slug={tour?.slug} entity="tours" initialPhotos={tour?.photos ?? []} />

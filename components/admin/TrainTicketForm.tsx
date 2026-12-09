@@ -16,7 +16,7 @@ export function TrainTicketForm({
   const isEdit = Boolean(ticket);
 
   return (
-    <form action={action} className="flex flex-col gap-5 max-w-2xl">
+    <form action={action} className="flex flex-col gap-5 max-w-none">
       <label className={labelClass}>
         Slug (латиница, дефисы; часть URL, не меняется после создания)
         <input type="text" name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={ticket?.slug} readOnly={isEdit}

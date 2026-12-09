@@ -20,7 +20,7 @@ export default async function EditTrainTicketPage({
   if (!ticket) notFound();
 
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16">
+    <div className="mx-auto w-full max-w-[1440px] px-6 py-10 sm:px-8 sm:py-12">
       <AdminBackLink href="/admin/train-tickets" label="Все жд-билеты" />
       <div className="flex items-center justify-between mb-8">
         <h1 className="font-display text-2xl">Билет: {ticket.title.ru}</h1>
