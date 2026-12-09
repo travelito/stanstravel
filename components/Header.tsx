@@ -39,13 +39,13 @@ export function Header({ locale }: { locale: Locale }) {
 
       <nav
         aria-label={t(locale, "navMenu")}
-        className="mx-auto flex min-h-11 w-full max-w-7xl items-stretch border-t border-ink/10 px-1 lg:hidden"
+        className="mx-auto flex min-h-11 w-full max-w-7xl items-center justify-between gap-1 border-t border-ink/10 px-2 py-1 lg:hidden"
       >
         {navLinks.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className="flex min-w-0 flex-1 items-center justify-center px-0.5 py-2 text-center font-body text-[10px] font-medium leading-tight text-ink/80 transition-colors hover:text-turquoise focus-visible:relative focus-visible:z-10 sm:text-xs"
+            className="flex min-w-0 flex-1 items-center justify-center rounded-md border border-ink/15 bg-white/65 px-0.5 py-2 text-center font-body text-[11px] font-semibold leading-tight text-ink transition-all duration-150 hover:border-turquoise hover:bg-white hover:text-turquoise active:scale-[0.97] active:bg-turquoise/10 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-turquoise sm:text-xs"
           >
             {link.label}
           </Link>
