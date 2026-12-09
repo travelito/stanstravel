@@ -78,8 +78,8 @@ export async function revalidateTrainTicketPaths(slug?: string, notify = true) {
   if (notify) await notifyIndexNow(sectionUrls("train-tickets", slug));
 }
 
-// Reviews: the review's own page (if it is tied to a listing), the /reviews
-// list and the admin screens. `notify` only when a review goes live.
+// Reviews: refresh the listing section as well as the review's own page,
+// because section cards display aggregate rating and review count.
 export async function revalidateReviewPaths(
   listing?: { type: ReviewListingType | null; slug: string | null },
   reviewId?: string,
@@ -91,10 +91,15 @@ export async function revalidateReviewPaths(
     revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/reviews`);
     urls.push(`/${locale}`, `/${locale}/reviews`);
-    if (listing?.type && listing.slug) {
+    if (listing?.type) {
       const section = listingTypeToSection(listing.type);
-      revalidatePath(`/${locale}/${section}/${listing.slug}`);
-      urls.push(`/${locale}/${section}/${listing.slug}`);
+      // The listing page aggregates approved reviews into each card's rating.
+      revalidatePath(`/${locale}/${section}`);
+      urls.push(`/${locale}/${section}`);
+      if (listing.slug) {
+        revalidatePath(`/${locale}/${section}/${listing.slug}`);
+        urls.push(`/${locale}/${section}/${listing.slug}`);
+      }
     }
   }
   revalidatePath("/admin");
