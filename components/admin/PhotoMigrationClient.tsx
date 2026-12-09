@@ -65,7 +65,9 @@ export function PhotoMigrationClient({
   const [finished, setFinished] = useState(false);
   const [backups, setBackups] = useState<PhotoMigrationBackup[]>([]);
   const [backupStorageWarning, setBackupStorageWarning] = useState(false);
-  const testRecords = records.slice(0, 3);
+  const BATCH_SIZE = 10;
+  const batchRecords = records.slice(0, BATCH_SIZE);
+  const [exportedBackupCount, setExportedBackupCount] = useState(0);
 
   useEffect(() => {
     setBackups(readBackups());
@@ -150,14 +152,13 @@ export function PhotoMigrationClient({
   async function startMigration() {
     if (!enabled || running || rollingBack || finished || records.length === 0) return;
     if (!window.confirm(
-      "Запустить ТЕСТОВУЮ оптимизацию только для первых " + testRecords.length + " записей? Остальные " +
-      Math.max(0, records.length - testRecords.length) + " записей не будут затронуты. Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Резервные соответствия сохраняются в этом браузере — после завершения скачайте JSON-файл."
+      "Запустить следующую партию из " + batchRecords.length + " записей? Всего в очереди: " + records.length + ". Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. После партии скачайте резервный JSON, затем обновите страницу для загрузки следующей партии."
     )) return;
 
     setRunning(true);
     setCompleted(0);
     setErrors([]);
-    for (const record of testRecords) {
+    for (const record of batchRecords) {
       setCurrent(record.entity + " / " + record.slug);
       try {
         const backupSaved = await migrateRecord(record);
@@ -187,6 +188,7 @@ export function PhotoMigrationClient({
     anchor.href = url;
     anchor.download = "stanstravel-photo-migration-backup.json";
     anchor.click();
+    setExportedBackupCount(backups.length);
     URL.revokeObjectURL(url);
   }
 
@@ -268,7 +270,7 @@ export function PhotoMigrationClient({
         <div className="rounded-md border border-clay/30 p-4 text-sm">
           <p className="font-medium">Режим миграции включён</p>
           <p className="mt-1 text-ink/70">
-            Тестовый запуск ограничен первыми тремя записями. Остальные записи не затрагиваются. При ошибке новые файлы незавершённой записи удаляются, а старые ссылки остаются. После каждого успешного обновления резервная пара ссылок сохраняется локально.
+            Миграция выполняется партиями до 10 записей. После каждой партии скачайте резервный JSON и обновите страницу — список оставшихся записей обновится автоматически. При ошибке новые файлы незавершённой записи удаляются, старые ссылки остаются. Старые фотографии не удаляются.
           </p>
         </div>
       )}
@@ -280,16 +282,16 @@ export function PhotoMigrationClient({
           disabled={!enabled || running || rollingBack || finished || records.length === 0}
           className="rounded-md bg-indigo px-4 py-2 text-sm text-plaster transition-colors hover:bg-turquoise disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {running ? "Выполняется тест…" : "Запустить тест (до 3 записей)"}
+          {running ? "Выполняется партия…" : "Запустить следующую партию (до 10 записей)"}
         </button>
-        {finished && <span className="text-sm text-ink/70">Обработка завершена. Проверьте список ошибок и скачайте резервный файл.</span>}
+        {finished && <span className="text-sm text-ink/70">Партия завершена. Скачайте резервный JSON, затем обновите страницу для следующей партии.</span>}
       </div>
 
       {(running || finished) && (
         <div className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <span>{running ? "Текущая запись: " + current : "Обработано записей"}</span>
-            <span className="font-mono">{completed} / {testRecords.length}</span>
+            <span className="font-mono">{completed} / {batchRecords.length}</span>
           </div>
           <div className="h-2 overflow-hidden rounded bg-ink/10">
             <div className="h-full bg-turquoise transition-all" style={{ width: (testRecords.length ? completed / testRecords.length * 100 : 0) + "%" }} />
@@ -308,6 +310,17 @@ export function PhotoMigrationClient({
               Скачать резервный JSON
             </button>
           </div>
+          {finished && exportedBackupCount < backups.length && (
+            <p className="mt-2 text-clay">Перед следующей партией скачайте актуальный JSON со всеми {backups.length} резервными соответствиями.</p>
+          )}
+          {finished && exportedBackupCount >= backups.length && records.length > batchRecords.length && (
+            <button type="button" onClick={() => window.location.reload()} className="mt-3 rounded-md border border-ink/20 px-3 py-2 hover:bg-ink/5">
+              Обновить список и перейти к следующей партии
+            </button>
+          )}
+          {finished && exportedBackupCount >= backups.length && records.length <= batchRecords.length && (
+            <p className="mt-3 font-medium text-turquoise">Все доступные записи из текущего инвентаря обработаны. Перед финальной проверкой сохраните резервный JSON.</p>
+          )}
           {backupStorageWarning && (
             <p className="mt-2 text-clay">Браузер не смог сохранить резервные данные локально. Скачайте JSON сейчас, прежде чем продолжать.</p>
           )}
