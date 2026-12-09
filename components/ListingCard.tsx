@@ -47,7 +47,7 @@ export function ListingCard({
         <Link href={href} className="block">
           <h3 className={"mt-2 font-display font-semibold leading-snug text-ink group-hover:text-indigo group-hover:underline " + (compactTitle ? "text-base" : "text-lg")}>{title}</h3>
         </Link>
-        {summary && <p className="mt-2 hidden text-sm leading-relaxed text-ink/75 line-clamp-3 sm:block">{summary}</p>}
+        {summary && <p className="mt-2 hidden text-sm leading-relaxed text-ink/75 line-clamp-3 sm:block lg:hidden">{summary}</p>}
 
         {hasTierTable && (
           <div className="mt-4 overflow-hidden rounded-lg border border-ink/15">
