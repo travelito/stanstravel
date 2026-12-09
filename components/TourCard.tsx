@@ -35,7 +35,6 @@ export function TourCard({
       pricingModel={tour.pricingModel}
       priceTiers={tour.priceTiers}
       tourType={tour.tourType}
-      included={tour.included?.[locale] ?? []}
       rating={rating}
       reviewCount={reviewCount}
       compactTitle
