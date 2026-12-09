@@ -124,7 +124,7 @@ export function PhotoMigrationClient({
         throw new Error("Фотографии обновлены, резервная копия уже находится в Supabase со статусом pending. " + completedBackup.error + " Не запускайте эту запись повторно; проверьте журнал.");
       }
       setBackups((previous) => previous.map((item) =>
-        item.id === backup.id ? { ...item, status: "completed", completedAt: new Date().toISOString() } : item
+        item.id === backup.id ? { ...item, status: "completed" as const, completedAt: new Date().toISOString() } : item
       ));
       return true;
     } catch (error) {
