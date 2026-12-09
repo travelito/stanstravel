@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "@/lib/storage";
 import type { Locale } from "@/lib/locales";
@@ -92,7 +92,7 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
               type="button"
               onClick={() => { setSelected(index); setLightboxOpen(true); }}
               aria-label={t(locale, "galleryOpenPhoto") + " " + (index + 1)}
-              className="relative h-full w-full flex-shrink-0 snap-center"
+              className="relative h-full min-w-full flex-shrink-0 snap-center bg-ink/5"
             >
               <Image
                 src={photo.medium}
@@ -106,6 +106,34 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
             </button>
           ))}
         </div>
+
+        {photos.length > 1 && (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center sm:hidden">
+              <div className="pointer-events-auto flex max-w-[65%] items-center justify-center gap-2 rounded-full bg-ink/35 px-3 py-2 backdrop-blur-sm">
+                {photos.map((photo, index) => (
+                  <button
+                    key={photo.medium + "-dot-" + index}
+                    type="button"
+                    onClick={() => goTo(index)}
+                    aria-label={t(locale, "galleryOpenPhoto") + " " + (index + 1)}
+                    aria-current={selected === index ? "true" : undefined}
+                    className={"h-2 w-2 flex-shrink-0 rounded-full transition-colors " + (selected === index ? "bg-white" : "bg-white/55")}
+                  />
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label={t(locale, "gallerySeeAll") + ": " + photos.length}
+              className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full bg-plaster/95 px-3 py-2 font-mono text-sm text-ink shadow-sm backdrop-blur-sm sm:hidden"
+            >
+              <Images className="h-5 w-5" aria-hidden="true" />
+              <span>{selected + 1} / {photos.length}</span>
+            </button>
+          </>
+        )}
 
         <div className="hidden h-[420px] grid-cols-4 grid-rows-2 gap-2 sm:grid">
           <button
@@ -151,15 +179,6 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
           )}
         </div>
       </div>
-
-      {photos.length > 1 && (
-        <div className="mt-2 flex items-center justify-between font-mono text-xs text-ink/60 sm:hidden">
-          <span>{selected + 1} / {photos.length}</span>
-          <button type="button" onClick={() => setLightboxOpen(true)} className="underline underline-offset-4">
-            {t(locale, "gallerySeeAll")}
-          </button>
-        </div>
-      )}
 
       {lightboxOpen && (
         <div
