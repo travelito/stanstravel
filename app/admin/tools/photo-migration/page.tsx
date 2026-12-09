@@ -21,7 +21,6 @@ export default async function PhotoMigrationPage() {
         enabled={inventory.enabled}
         skippedRecords={inventory.skippedRecords}
         legacyImageRows={inventory.legacyImageRows}
-        alreadyMigratedRecords={inventory.alreadyMigratedRecords}
         stats={stats}
       />
 
