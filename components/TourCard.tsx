@@ -8,10 +8,14 @@ export function TourCard({
   tour,
   locale,
   priority,
+  rating,
+  reviewCount,
 }: {
   tour: Tour;
   locale: Locale;
   priority?: boolean;
+  rating?: number | null;
+  reviewCount?: number;
 }) {
   return (
     <ListingCard
@@ -27,6 +31,16 @@ export function TourCard({
       priority={priority}
       shareLabel={t(locale, "share")}
       locale={locale}
+      summary={tour.summary[locale]}
+      pricingModel={tour.pricingModel}
+      priceTiers={tour.priceTiers}
+      tourType={tour.tourType}
+      included={tour.included?.[locale] ?? []}
+      rating={rating}
+      reviewCount={reviewCount}
+      compactTitle
+      showInfoPanel
+      listingKind="tour"
     />
   );
 }
