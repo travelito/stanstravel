@@ -94,9 +94,9 @@ export function ShareButton({ label, locale, url: shareUrl, title: shareTitle }:
         title={label}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-ink/15 text-ink/60 hover:text-turquoise hover:border-turquoise transition-colors"
+        className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white bg-white text-black shadow-md hover:bg-white hover:text-black hover:border-white transition-colors"
       >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#000000" strokeWidth="2">
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
           <circle cx="18" cy="19" r="3" />
