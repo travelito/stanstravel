@@ -97,7 +97,7 @@ export default async function TourDetailPage({
   );
 
   return (
-    <article className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
+    <article className="mx-auto w-full max-w-[1440px] px-6 py-10 sm:px-8 sm:py-12">
       <JsonLd data={jsonLd} />
 
       <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
@@ -138,8 +138,8 @@ export default async function TourDetailPage({
         </div>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-12">
+        <div className="min-w-0">
           <div className="space-y-4 text-ink/90 leading-relaxed">
             {tour!.description[locale].map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
