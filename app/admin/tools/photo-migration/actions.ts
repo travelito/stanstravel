@@ -275,3 +275,92 @@ export async function rollbackPhotoMigrationRecord(
   if (marked.error) return { error: marked.error };
   return { newPhotos: backup.newPhotos };
 }
+
+
+export type PhotoMigrationStats = {
+  totalRecords: number;
+  optimizedRecords: number;
+  remainingRecords: number;
+  totalPhotos: number;
+  optimizedPhotos: number;
+  remainingPhotos: number;
+  completedBackupRecords: number;
+  recordsWithoutBackup: number;
+  legacyImageRows: number;
+  invalidPhotoRecords: number;
+};
+
+/**
+ * Full inventory for the admin dashboard. Unlike the migration queue, this
+ * includes both already-migrated and not-yet-migrated records.
+ */
+export async function getPhotoMigrationStats(): Promise<PhotoMigrationStats> {
+  const supabase = await requireAdmin();
+  let totalRecords = 0;
+  let optimizedRecords = 0;
+  let remainingRecords = 0;
+  let totalPhotos = 0;
+  let optimizedPhotos = 0;
+  let remainingPhotos = 0;
+  let legacyImageRows = 0;
+  let invalidPhotoRecords = 0;
+
+  for (const entity of ["tours", "excursions", "transfers"] as const) {
+    const result = entity === "transfers"
+      ? await supabase.from(entity).select("slug,photos")
+      : await supabase.from(entity).select("slug,photos,image");
+    if (result.error) {
+      throw new Error("Не удалось прочитать статистику " + entity + ": " + result.error.message);
+    }
+
+    for (const raw of result.data ?? []) {
+      const row = raw as { slug: string; photos: unknown; image?: string | null };
+      if (!Array.isArray(row.photos) || row.photos.length === 0) {
+        if (row.image) legacyImageRows += 1;
+        continue;
+      }
+      if (!validPhotoSet(row.photos)) {
+        invalidPhotoRecords += 1;
+        continue;
+      }
+
+      totalRecords += 1;
+      totalPhotos += row.photos.length;
+      const prefix = "migration/" + entity + "/" + row.slug + "/";
+      const migratedCount = row.photos.filter((photo) =>
+        photo.thumb.startsWith(prefix) &&
+        photo.medium.startsWith(prefix) &&
+        photo.full.startsWith(prefix)
+      ).length;
+      optimizedPhotos += migratedCount;
+      remainingPhotos += row.photos.length - migratedCount;
+
+      if (migratedCount === row.photos.length) optimizedRecords += 1;
+      else remainingRecords += 1;
+    }
+  }
+
+  const backupResult = await supabase
+    .from("photo_migration_backups")
+    .select("entity,slug")
+    .eq("status", "completed");
+  if (backupResult.error) {
+    throw new Error("Не удалось проверить резервные соответствия: " + backupResult.error.message);
+  }
+
+  const backedUp = new Set((backupResult.data ?? []).map((row) => row.entity + "/" + row.slug));
+  const recordsWithoutBackup = Math.max(0, optimizedRecords - backedUp.size);
+
+  return {
+    totalRecords,
+    optimizedRecords,
+    remainingRecords,
+    totalPhotos,
+    optimizedPhotos,
+    remainingPhotos,
+    completedBackupRecords: backedUp.size,
+    recordsWithoutBackup,
+    legacyImageRows,
+    invalidPhotoRecords,
+  };
+}
