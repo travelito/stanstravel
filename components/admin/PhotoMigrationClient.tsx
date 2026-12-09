@@ -197,11 +197,11 @@ export function PhotoMigrationClient({
 
     setRollingBack(true);
     try {
-      const result = await rollbackPhotoMigrationRecord(backup);
+      const result = await rollbackPhotoMigrationRecord(backup.id);
       if (result.error) throw new Error(result.error);
 
       const supabase = createClient();
-      const newPaths = backup.newPhotos.flatMap((photo) => [photo.thumb, photo.medium, photo.full]);
+      const newPaths = (result.newPhotos ?? []).flatMap((photo) => [photo.thumb, photo.medium, photo.full]);
       const { error } = await supabase.storage.from("listing-photos").remove(newPaths);
       if (error) {
         setErrors((previous) => [...previous, backup.entity + " / " + backup.slug +
