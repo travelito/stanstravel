@@ -14,12 +14,89 @@ export type PhotoMigrationRecord = {
 };
 
 export type PhotoMigrationBackup = {
+  id: string;
   entity: PhotoMigrationRecord["entity"];
   slug: string;
   oldPhotos: Photo[];
   newPhotos: Photo[];
-  completedAt: string;
+  status: "pending" | "completed" | "rolled_back";
+  createdAt: string;
+  completedAt: string | null;
+  rolledBackAt: string | null;
 };
+
+function mapBackup(row: Record<string, unknown>): PhotoMigrationBackup {
+  return {
+    id: String(row.id),
+    entity: row.entity as PhotoMigrationRecord["entity"],
+    slug: String(row.slug),
+    oldPhotos: row.old_photos as Photo[],
+    newPhotos: row.new_photos as Photo[],
+    status: row.status as PhotoMigrationBackup["status"],
+    createdAt: String(row.created_at),
+    completedAt: typeof row.completed_at === "string" ? row.completed_at : null,
+    rolledBackAt: typeof row.rolled_back_at === "string" ? row.rolled_back_at : null,
+  };
+}
+
+export async function listPhotoMigrationBackups(): Promise<{ backups: PhotoMigrationBackup[]; error?: string }> {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("photo_migration_backups")
+    .select("*")
+    .in("status", ["pending", "completed"])
+    .order("created_at", { ascending: true });
+  if (error) return { backups: [], error: "Не удалось загрузить резервные данные: " + error.message };
+  return { backups: (data ?? []).map((row) => mapBackup(row as Record<string, unknown>)) };
+}
+
+export async function createPhotoMigrationBackup(
+  entity: PhotoMigrationRecord["entity"],
+  slug: string,
+  oldPhotos: Photo[],
+  newPhotos: Photo[]
+): Promise<{ backup?: PhotoMigrationBackup; error?: string }> {
+  if (!isPhotoMigrationEnabled()) return { error: "Миграция отключена." };
+  if (!slug || slug.length > 180 || !validPhotoSet(oldPhotos) || !validPhotoSet(newPhotos) ||
+      oldPhotos.length !== newPhotos.length || !isMigrationPathSet(newPhotos, entity, slug)) {
+    return { error: "Некорректные данные резервной копии." };
+  }
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("photo_migration_backups").insert({
+    entity,
+    slug,
+    old_photos: oldPhotos,
+    new_photos: newPhotos,
+    status: "pending",
+  }).select("*").single();
+  if (error || !data) return { error: "Не удалось сохранить резервную копию в Supabase: " + (error?.message ?? "нет данных") };
+  return { backup: mapBackup(data as Record<string, unknown>) };
+}
+
+export async function completePhotoMigrationBackup(id: string): Promise<{ error?: string }> {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("photo_migration_backups")
+    .update({ status: "completed", completed_at: new Date().toISOString() })
+    .eq("id", id).eq("status", "pending").select("id").maybeSingle();
+  if (error || !data) return { error: "Не удалось подтвердить резервную запись в Supabase: " + (error?.message ?? "запись не найдена") };
+  return {};
+}
+
+export async function deletePendingPhotoMigrationBackup(id: string): Promise<{ error?: string }> {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.from("photo_migration_backups")
+    .delete().eq("id", id).eq("status", "pending");
+  return error ? { error: "Не удалось удалить временную резервную запись: " + error.message } : {};
+}
+
+export async function markPhotoMigrationBackupRolledBack(id: string): Promise<{ error?: string }> {
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase.from("photo_migration_backups")
+    .update({ status: "rolled_back", rolled_back_at: new Date().toISOString() })
+    .eq("id", id).eq("status", "completed").select("id").maybeSingle();
+  if (error || !data) return { error: "Не удалось отметить откат в журнале: " + (error?.message ?? "запись не найдена") };
+  return {};
+}
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -163,19 +240,38 @@ export async function replacePhotoMigrationRecord(
 }
 
 /**
- * Restore a single record from an exported/local backup manifest.
- * The compare-and-swap condition ensures newer edits are never overwritten.
+ * Restore a single record from its server-side backup mapping.
  */
 export async function rollbackPhotoMigrationRecord(
-  backup: PhotoMigrationBackup
-): Promise<{ error?: string }> {
-  if (!backup || !["tours", "excursions", "transfers"].includes(backup.entity) ||
-      typeof backup.slug !== "string" || !backup.slug || backup.slug.length > 180 ||
+  backupId: string
+): Promise<{ error?: string; newPhotos?: Photo[] }> {
+  if (typeof backupId !== "string" || !/^[0-9a-f-]{36}$/i.test(backupId)) {
+    return { error: "Некорректный идентификатор резервной записи." };
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("photo_migration_backups")
+    .select("*")
+    .eq("id", backupId)
+    .eq("status", "completed")
+    .maybeSingle();
+  if (error || !data) {
+    return { error: "Завершённая резервная запись не найдена. Откат отменён." };
+  }
+
+  const backup = mapBackup(data as Record<string, unknown>);
+  if (!["tours", "excursions", "transfers"].includes(backup.entity) ||
+      !backup.slug || backup.slug.length > 180 ||
       !validPhotoSet(backup.oldPhotos) || !validPhotoSet(backup.newPhotos) ||
       backup.oldPhotos.length !== backup.newPhotos.length ||
       !isMigrationPathSet(backup.newPhotos, backup.entity, backup.slug)) {
-    return { error: "Файл резервной записи имеет неверный формат." };
+    return { error: "Сохранённая резервная запись имеет неверный формат." };
   }
 
-  return updatePhotos(backup.entity, backup.slug, backup.newPhotos, backup.oldPhotos);
+  const result = await updatePhotos(backup.entity, backup.slug, backup.newPhotos, backup.oldPhotos);
+  if (result.error) return result;
+  const marked = await markPhotoMigrationBackupRolledBack(backup.id);
+  if (marked.error) return { error: marked.error };
+  return { newPhotos: backup.newPhotos };
 }
