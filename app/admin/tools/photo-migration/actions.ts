@@ -243,18 +243,35 @@ export async function replacePhotoMigrationRecord(
  * Restore a single record from its server-side backup mapping.
  */
 export async function rollbackPhotoMigrationRecord(
-  backup: PhotoMigrationBackup
-): Promise<{ error?: string }> {
-  if (!backup || !["tours", "excursions", "transfers"].includes(backup.entity) ||
-      typeof backup.id !== "string" || !backup.id ||
-      typeof backup.slug !== "string" || !backup.slug || backup.slug.length > 180 ||
+  backupId: string
+): Promise<{ error?: string; newPhotos?: Photo[] }> {
+  if (typeof backupId !== "string" || !/^[0-9a-f-]{36}$/i.test(backupId)) {
+    return { error: "Некорректный идентификатор резервной записи." };
+  }
+
+  const supabase = await requireAdmin();
+  const { data, error } = await supabase
+    .from("photo_migration_backups")
+    .select("*")
+    .eq("id", backupId)
+    .eq("status", "completed")
+    .maybeSingle();
+  if (error || !data) {
+    return { error: "Завершённая резервная запись не найдена. Откат отменён." };
+  }
+
+  const backup = mapBackup(data as Record<string, unknown>);
+  if (!["tours", "excursions", "transfers"].includes(backup.entity) ||
+      !backup.slug || backup.slug.length > 180 ||
       !validPhotoSet(backup.oldPhotos) || !validPhotoSet(backup.newPhotos) ||
       backup.oldPhotos.length !== backup.newPhotos.length ||
       !isMigrationPathSet(backup.newPhotos, backup.entity, backup.slug)) {
-    return { error: "Файл резервной записи имеет неверный формат." };
+    return { error: "Сохранённая резервная запись имеет неверный формат." };
   }
 
   const result = await updatePhotos(backup.entity, backup.slug, backup.newPhotos, backup.oldPhotos);
   if (result.error) return result;
-  return markPhotoMigrationBackupRolledBack(backup.id);
+  const marked = await markPhotoMigrationBackupRolledBack(backup.id);
+  if (marked.error) return { error: marked.error };
+  return { newPhotos: backup.newPhotos };
 }
