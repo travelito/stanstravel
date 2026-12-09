@@ -60,11 +60,22 @@ function encodeWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
 }
 
 async function renderVariant(image: DecodedImage, spec: ImageVariantSpec): Promise<Blob> {
-  const minimum = Math.min(spec.minDimension ?? Math.min(480, spec.maxDimension), spec.maxDimension, Math.max(image.width, image.height));
-  let dimension = Math.min(spec.maxDimension, Math.max(image.width, image.height));
+  const longestSide = Math.max(image.width, image.height);
+  const preferredMinimum = Math.min(
+    spec.minDimension ?? Math.min(480, spec.maxDimension),
+    spec.maxDimension,
+    longestSide
+  );
+  // Keep the configured minimum as the normal quality floor, but allow a
+  // controlled lower-resolution fallback for unusually detailed photographs.
+  // This avoids rejecting an entire record solely because a strict byte
+  // target cannot be met at the preferred minimum dimensions.
+  const fallbackMinimum = Math.min(preferredMinimum, Math.max(160, Math.round(preferredMinimum * 0.65)));
+  let dimension = Math.min(spec.maxDimension, longestSide);
+  const qualities = [0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.34, 0.28, 0.22];
 
-  while (dimension >= minimum) {
-    const scale = Math.min(1, dimension / Math.max(image.width, image.height));
+  while (dimension >= fallbackMinimum) {
+    const scale = Math.min(1, dimension / longestSide);
     const width = Math.max(1, Math.round(image.width * scale));
     const height = Math.max(1, Math.round(image.height * scale));
     const canvas = document.createElement("canvas");
@@ -74,18 +85,21 @@ async function renderVariant(image: DecodedImage, spec: ImageVariantSpec): Promi
     if (!context) throw new ImageProcessingError("encode");
     context.drawImage(image.source, 0, 0, width, height);
 
-    for (const quality of [0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.34]) {
-      const blob = await encodeWebp(canvas, quality);
-      if (blob.size <= spec.maxBytes) {
-        canvas.width = 0;
-        canvas.height = 0;
-        return blob;
+    try {
+      for (const quality of qualities) {
+        const blob = await encodeWebp(canvas, quality);
+        if (blob.size <= spec.maxBytes) return blob;
       }
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
     }
 
-    canvas.width = 0;
-    canvas.height = 0;
-    dimension = Math.floor(dimension * 0.85);
+    if (dimension <= preferredMinimum) {
+      dimension = Math.floor(dimension * 0.85);
+    } else {
+      dimension = Math.max(preferredMinimum, Math.floor(dimension * 0.85));
+    }
   }
 
   throw new ImageProcessingError("limit");
