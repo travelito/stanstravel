@@ -63,6 +63,7 @@ export function PhotoMigrationClient({
     const nextPhotos: Photo[] = [];
     const uploadedPaths: string[] = [];
     let databaseUpdated = false;
+    let preserveUploadedFiles = false;
 
     try {
       for (const photo of record.photos) {
@@ -112,7 +113,8 @@ export function PhotoMigrationClient({
       if (result.error) {
         const cleanupBackup = await deletePendingPhotoMigrationBackup(backup.id);
         if (cleanupBackup.error) {
-          throw new Error(result.error + " " + cleanupBackup.error);
+          preserveUploadedFiles = true;
+          throw new Error(result.error + " " + cleanupBackup.error + " Новые файлы оставлены, так как резервная запись не была удалена.");
         }
         setBackups((previous) => previous.filter((item) => item.id !== backup.id));
         throw new Error(result.error);
@@ -128,7 +130,7 @@ export function PhotoMigrationClient({
       ));
       return true;
     } catch (error) {
-      if (uploadedPaths.length && !databaseUpdated) {
+      if (uploadedPaths.length && !databaseUpdated && !preserveUploadedFiles) {
         const { error: cleanupError } = await supabase.storage.from("listing-photos").remove(uploadedPaths);
         if (cleanupError) {
           throw new Error(
