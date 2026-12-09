@@ -100,7 +100,7 @@ export default async function ExcursionDetailPage({
   );
 
   return (
-    <article className="mx-auto max-w-5xl px-6 py-10 sm:py-12">
+    <article className="mx-auto w-full max-w-[1440px] px-6 py-10 sm:px-8 sm:py-12">
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
@@ -146,8 +146,8 @@ export default async function ExcursionDetailPage({
         </div>
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2 divide-y divide-ink/10">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-12">
+        <div className="min-w-0 divide-y divide-ink/10">
           <section className="pb-8">
             <h2 className="font-display text-xl font-semibold mb-3">{t(locale, "aboutThisTour")}</h2>
             <p className="text-ink/90 leading-relaxed">{excursion!.summary[locale]}</p>
