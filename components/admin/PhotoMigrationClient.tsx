@@ -32,14 +32,12 @@ export function PhotoMigrationClient({
   enabled,
   skippedRecords,
   legacyImageRows,
-  alreadyMigratedRecords,
   stats,
 }: {
   records: PhotoMigrationRecord[];
   enabled: boolean;
   skippedRecords: number;
   legacyImageRows: number;
-  alreadyMigratedRecords: number;
   stats: PhotoMigrationStats;
 }) {
   const [running, setRunning] = useState(false);
@@ -220,8 +218,6 @@ export function PhotoMigrationClient({
       setRollingBack(false);
     }
   }
-
-  const totalPhotos = records.reduce((sum, record) => sum + record.photos.length, 0);
 
   return (
     <section className="flex flex-col gap-5">
