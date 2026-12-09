@@ -15,8 +15,8 @@ export function Header({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <header className="relative z-50 border-b border-ink/10">
-      <div className="mx-auto max-w-7xl px-4 py-4 flex items-center justify-between sm:px-6 sm:py-5">
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-plaster/95 backdrop-blur-sm lg:relative lg:top-auto">
+      <div className="mx-auto max-w-7xl px-4 py-2 flex items-center justify-between sm:px-6 sm:py-5 lg:py-5">
         <Link
           href={`/${locale}`}
           className="-m-2 rounded-sm p-2 font-display text-xl font-semibold tracking-tight transition-colors hover:text-turquoise"
@@ -36,6 +36,21 @@ export function Header({ locale }: { locale: Locale }) {
           <MobileNav links={navLinks} menuLabel={t(locale, "navMenu")} openLabel={t(locale, "navOpenMenu")} closeLabel={t(locale, "navCloseMenu")} />
         </div>
       </div>
+
+      <nav
+        aria-label={t(locale, "navMenu")}
+        className="mx-auto flex min-h-11 w-full max-w-7xl items-stretch border-t border-ink/10 px-1 lg:hidden"
+      >
+        {navLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="flex min-w-0 flex-1 items-center justify-center px-0.5 py-2 text-center font-body text-[10px] font-medium leading-tight text-ink/80 transition-colors hover:text-turquoise focus-visible:relative focus-visible:z-10 sm:text-xs"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
