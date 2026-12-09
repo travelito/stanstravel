@@ -3,6 +3,7 @@ import type { Photo } from "@/lib/storage";
 import { CardPhotoSwiper } from "@/components/CardPhotoSwiper";
 import { ShareButton } from "@/components/ShareButton";
 import type { Locale } from "@/lib/locales";
+import type { PriceTier, PricingModel } from "@/lib/pricing";
 
 export function ListingCard({
   href,
@@ -17,6 +18,14 @@ export function ListingCard({
   priority,
   shareLabel,
   locale,
+  summary,
+  pricingModel,
+  priceTiers,
+  tourType,
+  included,
+  rating,
+  reviewCount,
+  compactTitle = false,
 }: {
   href: string;
   photos: Photo[];
@@ -30,7 +39,19 @@ export function ListingCard({
   priority?: boolean;
   shareLabel: string;
   locale: Locale;
+  summary?: string;
+  pricingModel?: PricingModel;
+  priceTiers?: PriceTier[] | null;
+  tourType?: string | null;
+  included?: string[];
+  rating?: number | null;
+  reviewCount?: number;
+  compactTitle?: boolean;
 }) {
+  const isRu = locale === "ru";
+  const hasTierTable = pricingModel === "group" && (priceTiers?.length ?? 0) > 0;
+  const includedItems = (included ?? []).slice(0, 2);
+
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-turquoise/60 hover:shadow-md">
       <div className="relative h-52 w-full sm:h-56">
@@ -45,17 +66,73 @@ export function ListingCard({
           <ShareButton label={shareLabel} locale={locale} url={href} title={title} />
         </div>
       </div>
-      <Link href={href} className="flex flex-1 flex-col p-5">
-        <p className="font-mono text-xs font-semibold uppercase tracking-wide text-turquoiseDark">{eyebrow}</p>
-        <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-ink group-hover:text-indigo group-hover:underline">
-          {title}
-        </h3>
-        <p className="mt-2 font-mono text-sm font-medium text-ink/70">{duration}</p>
-        <p className="mt-auto pt-3 font-mono text-sm font-semibold text-ink/70">
-          {fromLabel} <span className="text-base text-indigo">${price}</span>
-          <span className="text-xs font-medium text-ink/70"> / {priceUnit}</span>
-        </p>
-      </Link>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wide text-turquoiseDark">{eyebrow}</p>
+          <p className="shrink-0 font-mono text-xs font-medium text-ink/65">{duration}</p>
+        </div>
+        <Link href={href} className="block">
+          <h3 className={"mt-2 font-display font-semibold leading-snug text-ink group-hover:text-indigo group-hover:underline " + (compactTitle ? "text-base" : "text-lg")}>
+            {title}
+          </h3>
+        </Link>
+        {summary && <p className="mt-2 text-sm leading-relaxed text-ink/75 line-clamp-3">{summary}</p>}
+
+        {hasTierTable && (
+          <div className="mt-4 overflow-hidden rounded-lg border border-ink/15">
+            <div className="grid grid-cols-[1fr_auto] bg-plaster/70 px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-wide text-ink/65">
+              <span>{isRu ? "Размер группы" : "Group size"}</span>
+              <span>{isRu ? "Стоимость" : "Price"}</span>
+            </div>
+            {(priceTiers ?? []).map((tier, index) => (
+              <div key={index} className="grid grid-cols-[1fr_auto] items-center border-t border-ink/10 px-3 py-2 text-sm">
+                <span className="text-ink/75">{tier.from}–{tier.to} {isRu ? "чел." : "people"}</span>
+                <span className="font-semibold text-ink">USD {tier.price} <span className="font-normal text-ink/55">/ {isRu ? "группа" : "group"}</span></span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {includedItems.length > 0 && (
+          <div className="mt-3 text-sm text-ink/70">
+            <span className="font-semibold text-ink">{isRu ? "Включено:" : "Included:"}</span>{" "}
+            {includedItems.join(", ")}
+          </div>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          {rating != null && reviewCount > 0 ? (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="tracking-tight text-amber-500" aria-label={isRu ? "Рейтинг" : "Rating"}>★★★★★</span>
+              <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
+              <span className="text-ink/55">({reviewCount} {isRu ? "отзывов" : "reviews"})</span>
+            </div>
+          ) : (
+            <span className="text-xs text-ink/50">{isRu ? "Пока без отзывов" : "No reviews yet"}</span>
+          )}
+          {tourType && (
+            <span className="rounded-lg bg-turquoise/10 px-3 py-1.5 text-xs font-semibold text-turquoiseDark">
+              {tourType === "group"
+                ? (isRu ? "Групповая" : "Group")
+                : (isRu ? "Индивидуальная" : "Private")}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto border-t border-ink/10 pt-3 mt-4">
+          <p className="flex items-baseline justify-between gap-2 text-sm text-ink/60">
+            <span>{isRu ? "Стоимость экскурсии" : "Excursion price"}</span>
+            <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-xs font-normal text-ink/60">/ {priceUnit}</span></span>
+          </p>
+          <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">
+            {isRu ? "Подробнее" : "View details"}
+          </Link>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <a href={isRu ? "https://wa.me/" : "https://wa.me/"} target="_blank" rel="noreferrer" className="rounded-lg border border-turquoiseDark/60 px-3 py-2 text-center text-sm font-semibold text-turquoiseDark hover:bg-turquoise/5">WhatsApp</a>
+            <a href="https://t.me/" target="_blank" rel="noreferrer" className="rounded-lg border border-sky-600/60 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">Telegram</a>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
