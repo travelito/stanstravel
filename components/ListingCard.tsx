@@ -28,6 +28,7 @@ export function ListingCard({
   rating,
   reviewCount,
   compactTitle = false,
+  showInfoPanel = false,
 }: {
   href: string;
   photos: Photo[];
@@ -49,11 +50,12 @@ export function ListingCard({
   rating?: number | null;
   reviewCount?: number;
   compactTitle?: boolean;
+  showInfoPanel?: boolean;
 }) {
   const isRu = locale === "ru";
-  const hasTierTable = pricingModel === "group" && (priceTiers?.length ?? 0) > 0;
+  const hasTierTable = showInfoPanel && pricingModel === "group" && (priceTiers?.length ?? 0) > 0;
   const includedItems = (included ?? []).slice(0, 2);
-  const message = t(locale, "quickContactMessage");
+  const message = `${t(locale, "quickContactMessage")} — ${title}`;
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   const telegramHref = `https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`;
 
@@ -98,45 +100,54 @@ export function ListingCard({
           </div>
         )}
 
-        {includedItems.length > 0 && (
+        {showInfoPanel && includedItems.length > 0 && (
           <div className="mt-3 text-sm text-ink/70">
             <span className="font-semibold text-ink">{isRu ? "Включено:" : "Included:"}</span>{" "}
             {includedItems.join(", ")}
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          {rating != null && (reviewCount ?? 0) > 0 ? (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="tracking-tight text-amber-500" aria-label={isRu ? "Рейтинг" : "Rating"}>★★★★★</span>
-              <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
-              <span className="text-ink/55">({reviewCount} {isRu ? "отзывов" : "reviews"})</span>
-            </div>
-          ) : (
-            <span className="text-xs text-ink/50">{isRu ? "Пока без отзывов" : "No reviews yet"}</span>
-          )}
-          {tourType && (
-            <span className="rounded-lg bg-turquoise/10 px-3 py-1.5 text-xs font-semibold text-turquoiseDark">
-              {tourType === "group"
-                ? (isRu ? "Групповая" : "Group")
-                : (isRu ? "Индивидуальная" : "Private")}
-            </span>
-          )}
-        </div>
-
-        <div className="mt-auto mt-4 border-t border-ink/10 pt-3">
-          <p className="flex items-baseline justify-between gap-2 text-sm text-ink/60">
-            <span>{isRu ? "Стоимость экскурсии" : "Excursion price"}</span>
-            <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-xs font-normal text-ink/60">/ {priceUnit}</span></span>
-          </p>
-          <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">
-            {t(locale, "viewDetails")}
-          </Link>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-turquoiseDark/60 px-3 py-2 text-center text-sm font-semibold text-turquoiseDark hover:bg-turquoise/5">WhatsApp</a>
-            <a href={telegramHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-sky-600/60 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">Telegram</a>
+        {showInfoPanel && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            {rating != null && (reviewCount ?? 0) > 0 ? (
+              <div className="flex items-center gap-2 text-sm">
+                <span className="tracking-tight text-amber-500" aria-label={isRu ? "Рейтинг" : "Rating"}>★★★★★</span>
+                <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
+                <span className="text-ink/55">({reviewCount} {isRu ? "отзывов" : "reviews"})</span>
+              </div>
+            ) : (
+              <span className="text-xs text-ink/50">{isRu ? "Пока без отзывов" : "No reviews yet"}</span>
+            )}
+            {tourType && (
+              <span className="rounded-lg bg-turquoise/10 px-3 py-1.5 text-xs font-semibold text-turquoiseDark">
+                {tourType === "group"
+                  ? (isRu ? "Групповая" : "Group")
+                  : (isRu ? "Индивидуальная" : "Private")}
+              </span>
+            )}
           </div>
-        </div>
+        )}
+
+        {showInfoPanel ? (
+          <div className="mt-auto mt-4 border-t border-ink/10 pt-3">
+            <p className="flex items-baseline justify-between gap-2 text-sm text-ink/60">
+              <span>{isRu ? "Стоимость экскурсии" : "Excursion price"}</span>
+              <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-xs font-normal text-ink/60">/ {priceUnit}</span></span>
+            </p>
+            <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">
+              {t(locale, "viewDetails")}
+            </Link>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-turquoiseDark/60 px-3 py-2 text-center text-sm font-semibold text-turquoiseDark hover:bg-turquoise/5">WhatsApp</a>
+              <a href={telegramHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-sky-600/60 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">Telegram</a>
+            </div>
+          </div>
+        ) : (
+          <Link href={href} className="mt-auto block pt-3 font-mono text-sm font-semibold text-ink/70">
+            {fromLabel} <span className="text-base text-indigo">${price}</span>
+            <span className="text-xs font-medium text-ink/70"> / {priceUnit}</span>
+          </Link>
+        )}
       </div>
     </div>
   );
