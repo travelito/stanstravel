@@ -1,5 +1,6 @@
 // Browser-side image normalization shared by listing and review uploads.
 // Canvas decoding applies browser-supported EXIF orientation and strips metadata.
+import UTIF from "utif";
 export type ImageVariantSpec = {
   key: string;
   maxDimension: number;
@@ -20,7 +21,65 @@ type DecodedImage = {
   close: () => void;
 };
 
-async function decodeImage(file: File): Promise<DecodedImage> {
+function isHeicFile(file: File): boolean {
+  return /\.(heic|heif)$/i.test(file.name) || /image\/(heic|heif|heic-sequence|heif-sequence)/i.test(file.type);
+}
+
+function isTiffFile(file: File): boolean {
+  return /\.(tif|tiff)$/i.test(file.name) || /image\/(tif|tiff|x-tiff)/i.test(file.type);
+}
+
+async function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new ImageProcessingError("decode"));
+    }, "image/jpeg", 0.92);
+  });
+}
+
+// Convert formats that browsers do not decode consistently into JPEG before
+// sending them through the existing WebP variant pipeline.
+async function normalizeInput(file: File): Promise<Blob> {
+  if (isHeicFile(file)) {
+    const convertHeic = (await import("heic2any")).default;
+    const converted = await convertHeic({
+      blob: file,
+      toType: "image/jpeg",
+      quality: 0.92,
+    });
+    return Array.isArray(converted) ? converted[0] : converted;
+  }
+
+  if (isTiffFile(file)) {
+    const buffer = await file.arrayBuffer();
+    const pages = UTIF.decode(buffer);
+    const firstPage = pages[0];
+    if (!firstPage) throw new ImageProcessingError("decode");
+    UTIF.decodeImage(buffer, firstPage);
+    const width = Number(firstPage.width);
+    const height = Number(firstPage.height);
+    if (!width || !height) throw new ImageProcessingError("decode");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new ImageProcessingError("decode");
+    const pixels = UTIF.toRGBA8(firstPage);
+    context.putImageData(new ImageData(new Uint8ClampedArray(pixels), width, height), 0, 0);
+    try {
+      return await canvasToJpeg(canvas);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
+
+  return file;
+}
+
+async function decodeImage(file: Blob): Promise<DecodedImage> {
   if (typeof createImageBitmap === "function") {
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -119,7 +178,8 @@ export async function processImageVariants(
 
   let image: DecodedImage;
   try {
-    image = await decodeImage(file);
+    const normalized = await normalizeInput(file);
+    image = await decodeImage(normalized);
   } catch {
     throw new ImageProcessingError("decode");
   }
