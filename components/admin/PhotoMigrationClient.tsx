@@ -148,14 +148,16 @@ export function PhotoMigrationClient({
 
   async function startMigration() {
     if (!enabled || running || rollingBack || finished || records.length === 0) return;
+    const testRecords = records.slice(0, 3);
     if (!window.confirm(
-      "Запустить пакетную оптимизацию? Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Резервные соответствия сохраняются в этом браузере — после завершения скачайте JSON-файл."
+      "Запустить ТЕСТОВУЮ оптимизацию только для первых " + testRecords.length + " записей? Остальные " +
+      Math.max(0, records.length - testRecords.length) + " записей не будут затронуты. Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Резервные соответствия сохраняются в этом браузере — после завершения скачайте JSON-файл."
     )) return;
 
     setRunning(true);
     setCompleted(0);
     setErrors([]);
-    for (const record of records) {
+    for (const record of testRecords) {
       setCurrent(record.entity + " / " + record.slug);
       try {
         const backupSaved = await migrateRecord(record);
@@ -266,7 +268,7 @@ export function PhotoMigrationClient({
         <div className="rounded-md border border-clay/30 p-4 text-sm">
           <p className="font-medium">Режим миграции включён</p>
           <p className="mt-1 text-ink/70">
-            Записи обрабатываются последовательно. При ошибке новые файлы незавершённой записи удаляются, а старые ссылки остаются. После каждого успешного обновления резервная пара ссылок сохраняется локально.
+            Тестовый запуск ограничен первыми тремя записями. Остальные записи не затрагиваются. При ошибке новые файлы незавершённой записи удаляются, а старые ссылки остаются. После каждого успешного обновления резервная пара ссылок сохраняется локально.
           </p>
         </div>
       )}
@@ -278,7 +280,7 @@ export function PhotoMigrationClient({
           disabled={!enabled || running || rollingBack || finished || records.length === 0}
           className="rounded-md bg-indigo px-4 py-2 text-sm text-plaster transition-colors hover:bg-turquoise disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {running ? "Выполняется…" : "Запустить пакетную оптимизацию"}
+          {running ? "Выполняется тест…" : "Запустить тест (до 3 записей)"}
         </button>
         {finished && <span className="text-sm text-ink/70">Обработка завершена. Проверьте список ошибок и скачайте резервный файл.</span>}
       </div>
@@ -287,10 +289,10 @@ export function PhotoMigrationClient({
         <div className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <span>{running ? "Текущая запись: " + current : "Обработано записей"}</span>
-            <span className="font-mono">{completed} / {records.length}</span>
+            <span className="font-mono">{completed} / {testRecords.length}</span>
           </div>
           <div className="h-2 overflow-hidden rounded bg-ink/10">
-            <div className="h-full bg-turquoise transition-all" style={{ width: (records.length ? completed / records.length * 100 : 0) + "%" }} />
+            <div className="h-full bg-turquoise transition-all" style={{ width: (testRecords.length ? completed / testRecords.length * 100 : 0) + "%" }} />
           </div>
         </div>
       )}
