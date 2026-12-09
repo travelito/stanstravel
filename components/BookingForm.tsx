@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { whatsappNumber, telegramUsername } from "@/lib/contact";
 import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
+import { ShareButton } from "@/components/ShareButton";
 import { calculatePrice, formatPrice, maxTravelers, type PricingConfig } from "@/lib/pricing";
 
 function todayIso(): string {
@@ -48,11 +49,15 @@ export function BookingForm({
   kindLabel,
   pricing,
   locale,
+  shareLabel,
+  shareUrl,
 }: {
   title: string;
   kindLabel: string;
   pricing: PricingConfig;
   locale: Locale;
+  shareLabel?: string;
+  shareUrl?: string;
 }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -102,7 +107,12 @@ export function BookingForm({
   const contactTelegramHref = `https://t.me/${telegramUsername}?text=${encodeURIComponent(contactMessage)}`;
 
   return (
-    <div className="rounded-xl border border-ink/10 bg-white p-6 shadow-sm">
+    <div className="relative rounded-xl border border-ink/10 bg-white p-6 shadow-sm">
+      {shareLabel && shareUrl && (
+        <div className="absolute right-4 top-4 z-10">
+          <ShareButton label={shareLabel} locale={locale} url={shareUrl} title={title} />
+        </div>
+      )}
       {price.status === "ok" ? (
         <>
           <p className="font-mono text-xs uppercase tracking-wide text-ink/60">
