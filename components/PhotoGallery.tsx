@@ -8,16 +8,13 @@ import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 
 const SWIPE_THRESHOLD = 50;
-const FALLBACK_RATIO = 4 / 3;
 
 export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: string; locale: Locale }) {
   const [selected, setSelected] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [mobileRatios, setMobileRatios] = useState<Record<number, number>>({});
   const mobileScrollRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const programmaticScroll = useRef(false);
-  const activeRatio = mobileRatios[selected] ?? FALLBACK_RATIO;
   const visibleThumbs = photos.slice(1, 5);
 
   const goTo = (index: number) => {
@@ -87,7 +84,7 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
           ref={mobileScrollRef}
           onScroll={onMobileScroll}
           className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto scroll-smooth bg-ink/5 sm:hidden"
-          style={{ aspectRatio: activeRatio, maxHeight: "60vh" }}
+          style={{ aspectRatio: "4 / 3", maxHeight: "60vh" }}
         >
           {photos.map((photo, index) => (
             <button
@@ -105,14 +102,6 @@ export function PhotoGallery({ photos, alt, locale }: { photos: Photo[]; alt: st
                 fetchPriority={index === 0 ? "high" : "auto"}
                 sizes="100vw"
                 className="object-contain"
-                onLoad={(event) => {
-                  const image = event.currentTarget;
-                  if (!image.naturalWidth || !image.naturalHeight) return;
-                  setMobileRatios((previous) => previous[index] ? previous : {
-                    ...previous,
-                    [index]: image.naturalWidth / image.naturalHeight,
-                  });
-                }}
               />
             </button>
           ))}
