@@ -151,6 +151,10 @@ export function PhotoMigrationClient({
 
   async function startMigration() {
     if (!enabled || running || rollingBack || finished || records.length === 0) return;
+    if (backups.length > exportedBackupCount) {
+      window.alert("Сначала скачайте актуальный резервный JSON. После скачивания можно запускать следующую партию.");
+      return;
+    }
     if (!window.confirm(
       "Запустить следующую партию из " + batchRecords.length + " записей? Всего в очереди: " + records.length + ". Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. После партии скачайте резервный JSON, затем обновите страницу для загрузки следующей партии."
     )) return;
