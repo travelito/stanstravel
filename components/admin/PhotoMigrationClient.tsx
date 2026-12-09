@@ -173,6 +173,8 @@ export function PhotoMigrationClient({
           ? "Ошибка обработки изображения (" + error.code + ")."
           : error instanceof Error ? error.message : "Неизвестная ошибка.";
         setErrors((previous) => [...previous, record.entity + " / " + record.slug + ": " + message]);
+        setCompleted((previous) => previous + 1);
+        break;
       }
       setCompleted((previous) => previous + 1);
     }
@@ -294,7 +296,7 @@ export function PhotoMigrationClient({
             <span className="font-mono">{completed} / {batchRecords.length}</span>
           </div>
           <div className="h-2 overflow-hidden rounded bg-ink/10">
-            <div className="h-full bg-turquoise transition-all" style={{ width: (testRecords.length ? completed / testRecords.length * 100 : 0) + "%" }} />
+            <div className="h-full bg-turquoise transition-all" style={{ width: (batchRecords.length ? completed / batchRecords.length * 100 : 0) + "%" }} />
           </div>
         </div>
       )}
@@ -313,12 +315,12 @@ export function PhotoMigrationClient({
           {finished && exportedBackupCount < backups.length && (
             <p className="mt-2 text-clay">Перед следующей партией скачайте актуальный JSON со всеми {backups.length} резервными соответствиями.</p>
           )}
-          {finished && exportedBackupCount >= backups.length && records.length > batchRecords.length && (
+          {finished && errors.length === 0 && exportedBackupCount >= backups.length && records.length > batchRecords.length && (
             <button type="button" onClick={() => window.location.reload()} className="mt-3 rounded-md border border-ink/20 px-3 py-2 hover:bg-ink/5">
               Обновить список и перейти к следующей партии
             </button>
           )}
-          {finished && exportedBackupCount >= backups.length && records.length <= batchRecords.length && (
+          {finished && errors.length === 0 && exportedBackupCount >= backups.length && records.length <= batchRecords.length && (
             <p className="mt-3 font-medium text-turquoise">Все доступные записи из текущего инвентаря обработаны. Перед финальной проверкой сохраните резервный JSON.</p>
           )}
           {backupStorageWarning && (
