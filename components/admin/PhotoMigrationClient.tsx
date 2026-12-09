@@ -62,6 +62,7 @@ export function PhotoMigrationClient({
     const supabase = createClient();
     const nextPhotos: Photo[] = [];
     const uploadedPaths: string[] = [];
+    let databaseUpdated = false;
 
     try {
       for (const photo of record.photos) {
@@ -116,6 +117,7 @@ export function PhotoMigrationClient({
         setBackups((previous) => previous.filter((item) => item.id !== backup.id));
         throw new Error(result.error);
       }
+      databaseUpdated = true;
 
       const completedBackup = await completePhotoMigrationBackup(backup.id);
       if (completedBackup.error) {
@@ -126,7 +128,7 @@ export function PhotoMigrationClient({
       ));
       return true;
     } catch (error) {
-      if (uploadedPaths.length) {
+      if (uploadedPaths.length && !databaseUpdated) {
         const { error: cleanupError } = await supabase.storage.from("listing-photos").remove(uploadedPaths);
         if (cleanupError) {
           throw new Error(
@@ -143,7 +145,7 @@ export function PhotoMigrationClient({
     if (!enabled || running || rollingBack || finished || records.length === 0) return;
     if (!window.confirm(
       "Запустить оптимизацию для текущей партии из " + batchRecords.length + " записей? Остальные " +
-      Math.max(0, records.length - batchRecords.length) + " записей останутся нетронутыми до следующих партий. Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Партия остановится при первой ошибке. Резервные соответствия сохраняются в этом браузере — после партии скачайте JSON-файл."
+      Math.max(0, records.length - batchRecords.length) + " записей останутся нетронутыми до следующих партий. Перед обновлением каждой записи будут загружены все три WebP-варианта. При ошибке новые файлы этой записи удаляются, старые ссылки остаются. Партия остановится при первой ошибке. Резервные соответствия автоматически сохраняются в Supabase; скачивать JSON вручную не требуется."
     )) return;
 
     setRunning(true);
@@ -259,7 +261,7 @@ export function PhotoMigrationClient({
         <div className="rounded-md border border-clay/30 p-4 text-sm">
           <p className="font-medium">Режим миграции включён</p>
           <p className="mt-1 text-ink/70">
-            Обработка идёт партиями до 10 записей. Остальные записи не затрагиваются до следующих запусков. При ошибке новые файлы незавершённой записи удаляются, старые ссылки остаются, а текущая партия останавливается. После каждого успешного обновления резервная пара ссылок сохраняется локально.
+            Обработка идёт партиями до 10 записей. Остальные записи не затрагиваются до следующих запусков. При ошибке новые файлы незавершённой записи удаляются, старые ссылки остаются, а текущая партия останавливается. Перед обновлением записи резервная пара ссылок сохраняется в Supabase.
           </p>
         </div>
       )}
@@ -273,7 +275,7 @@ export function PhotoMigrationClient({
         >
           {running ? "Выполняется партия…" : "Запустить партию (до 10 записей)"}
         </button>
-        {finished && <span className="text-sm text-ink/70">{errors.length ? "Партия остановлена из-за ошибки. Исправьте её перед следующим запуском." : "Партия завершена. Скачайте резервный JSON, затем обновите страницу для загрузки следующей партии."}</span>}
+        {finished && <span className="text-sm text-ink/70">{errors.length ? "Партия остановлена из-за ошибки. Исправьте её перед следующим запуском." : "Партия завершена. Резервные данные уже сохранены в Supabase. Обновите страницу для загрузки следующей партии."}</span>}
       </div>
 
       {(running || finished) && (
@@ -301,7 +303,7 @@ export function PhotoMigrationClient({
           </div>
           <ul className="mt-3 space-y-2">
             {backups.filter((backup) => backup.status !== "rolled_back").map((backup) => (
-              <li key={backup.entity + "/" + backup.slug + "/" + backup.completedAt} className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-2">
+              <li key={backup.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-2">
                 <span>{backup.entity} / {backup.slug} <span className="text-ink/50">({backup.status})</span></span>
                 <button
                   type="button"
