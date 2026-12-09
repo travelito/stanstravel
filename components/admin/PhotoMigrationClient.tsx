@@ -72,10 +72,12 @@ export function PhotoMigrationClient({
 
   function persistBackups(next: PhotoMigrationBackup[]) {
     setBackups(next);
-    setBackupStorageWarning(!saveBackups(next));
+    const saved = saveBackups(next);
+    setBackupStorageWarning(!saved);
+    return saved;
   }
 
-  async function migrateRecord(record: PhotoMigrationRecord) {
+  async function migrateRecord(record: PhotoMigrationRecord): Promise<boolean> {
     const supabase = createClient();
     const nextPhotos: Photo[] = [];
     const uploadedPaths: string[] = [];
@@ -129,7 +131,7 @@ export function PhotoMigrationClient({
         completedAt: new Date().toISOString(),
       };
       const nextBackups = [...readBackups(), backup];
-      persistBackups(nextBackups);
+      return persistBackups(nextBackups);
     } catch (error) {
       if (uploadedPaths.length) {
         const { error: cleanupError } = await supabase.storage.from("listing-photos").remove(uploadedPaths);
@@ -156,7 +158,13 @@ export function PhotoMigrationClient({
     for (const record of records) {
       setCurrent(record.entity + " / " + record.slug);
       try {
-        await migrateRecord(record);
+        const backupSaved = await migrateRecord(record);
+        if (!backupSaved) {
+          setErrors((previous) => [...previous, record.entity + " / " + record.slug +
+            ": фотографии обновлены в базе, но браузер не сохранил резервную копию. Пакет остановлен. Скачайте JSON-резервную копию из блока ниже, прежде чем продолжать."]);
+          setCompleted((previous) => previous + 1);
+          break;
+        }
       } catch (error) {
         const message = error instanceof ImageProcessingError
           ? "Ошибка обработки изображения (" + error.code + ")."
