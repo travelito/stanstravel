@@ -77,7 +77,7 @@ export default async function HomePage({
           tabIndex={0}
           className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-3"
         >
-          {tours.slice(0, 3).map((tour, i) => (
+          {tours.map((tour, i) => (
             <div key={tour.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
               <TourCard tour={tour} locale={locale} priority={i === 0} />
             </div>
@@ -94,7 +94,7 @@ export default async function HomePage({
       </section>
 
       {excursionsByCity.map(([city, items]) => (
-        <CityExcursionRow key={city} city={city} excursions={items.slice(0, 3)} locale={locale} />
+        <CityExcursionRow key={city} city={city} excursions={items} locale={locale} />
       ))}
 
       <HomeReviews locale={locale} />
