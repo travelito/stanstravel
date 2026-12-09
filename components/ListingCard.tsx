@@ -3,6 +3,8 @@ import type { Photo } from "@/lib/storage";
 import { CardPhotoSwiper } from "@/components/CardPhotoSwiper";
 import { ShareButton } from "@/components/ShareButton";
 import type { Locale } from "@/lib/locales";
+import { t } from "@/lib/dictionary";
+import { whatsappNumber, telegramUsername } from "@/lib/contact";
 import type { PriceTier, PricingModel } from "@/lib/pricing";
 
 export function ListingCard({
@@ -51,6 +53,9 @@ export function ListingCard({
   const isRu = locale === "ru";
   const hasTierTable = pricingModel === "group" && (priceTiers?.length ?? 0) > 0;
   const includedItems = (included ?? []).slice(0, 2);
+  const message = t(locale, "quickContactMessage");
+  const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  const telegramHref = `https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`;
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-turquoise/60 hover:shadow-md">
@@ -101,7 +106,7 @@ export function ListingCard({
         )}
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          {rating != null && reviewCount > 0 ? (
+          {rating != null && (reviewCount ?? 0) > 0 ? (
             <div className="flex items-center gap-2 text-sm">
               <span className="tracking-tight text-amber-500" aria-label={isRu ? "Рейтинг" : "Rating"}>★★★★★</span>
               <span className="font-semibold text-ink">{rating.toFixed(1)}</span>
@@ -119,17 +124,17 @@ export function ListingCard({
           )}
         </div>
 
-        <div className="mt-auto border-t border-ink/10 pt-3 mt-4">
+        <div className="mt-auto mt-4 border-t border-ink/10 pt-3">
           <p className="flex items-baseline justify-between gap-2 text-sm text-ink/60">
             <span>{isRu ? "Стоимость экскурсии" : "Excursion price"}</span>
             <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-xs font-normal text-ink/60">/ {priceUnit}</span></span>
           </p>
           <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">
-            {isRu ? "Подробнее" : "View details"}
+            {t(locale, "viewDetails")}
           </Link>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <a href={isRu ? "https://wa.me/" : "https://wa.me/"} target="_blank" rel="noreferrer" className="rounded-lg border border-turquoiseDark/60 px-3 py-2 text-center text-sm font-semibold text-turquoiseDark hover:bg-turquoise/5">WhatsApp</a>
-            <a href="https://t.me/" target="_blank" rel="noreferrer" className="rounded-lg border border-sky-600/60 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">Telegram</a>
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-turquoiseDark/60 px-3 py-2 text-center text-sm font-semibold text-turquoiseDark hover:bg-turquoise/5">WhatsApp</a>
+            <a href={telegramHref} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-sky-600/60 px-3 py-2 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">Telegram</a>
           </div>
         </div>
       </div>
