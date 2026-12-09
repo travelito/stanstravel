@@ -47,7 +47,7 @@ export function ListingCard({
         <Link href={href} className="block">
           <h3 className={"mt-2 font-display font-semibold leading-snug text-ink group-hover:text-indigo group-hover:underline " + (compactTitle ? "text-base" : "text-lg")}>{title}</h3>
         </Link>
-        {summary && <p className="mt-2 text-sm leading-relaxed text-ink/75 line-clamp-3">{summary}</p>}
+        {summary && <p className="mt-2 hidden text-sm leading-relaxed text-ink/75 line-clamp-3 sm:block">{summary}</p>}
 
         {hasTierTable && (
           <div className="mt-4 overflow-hidden rounded-lg border border-ink/15">
@@ -91,7 +91,7 @@ export function ListingCard({
         {showInfoPanel ? (
           <div className="mt-auto mt-4 border-t border-ink/10 pt-3">
             <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink/60">
-              <span>{listingKind === "tour" ? (isRu ? "Стоимость тура" : "Tour price") : (isRu ? "Стоимость экскурсии" : "Excursion price")}</span>
+              <span className={listingKind === "excursion" ? "hidden sm:inline" : ""}>{listingKind === "tour" ? (isRu ? "Стоимость тура" : "Tour price") : (isRu ? "Стоимость экскурсии" : "Excursion price")}</span>
               <span className="text-base font-semibold text-ink">{fromLabel} USD {price} <span className="text-sm font-semibold text-ink/75">/ {priceUnit}</span></span>
             </p>
             <Link href={href} className="mt-3 flex w-full items-center justify-center rounded-lg bg-turquoiseDark px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo">{t(locale, "viewDetails")}</Link>
