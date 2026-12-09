@@ -8,10 +8,14 @@ export function ExcursionCard({
   excursion,
   locale,
   priority,
+  rating,
+  reviewCount,
 }: {
   excursion: Excursion;
   locale: Locale;
   priority?: boolean;
+  rating?: number | null;
+  reviewCount?: number;
 }) {
   return (
     <ListingCard
@@ -27,6 +31,15 @@ export function ExcursionCard({
       priority={priority}
       shareLabel={t(locale, "share")}
       locale={locale}
+      summary={excursion.summary[locale]}
+      pricingModel={excursion.pricingModel}
+      priceTiers={excursion.priceTiers}
+      tourType={excursion.tourType}
+      included={excursion.included?.[locale] ?? []}
+      rating={rating}
+      reviewCount={reviewCount}
+      compactTitle
+      showInfoPanel
     />
   );
 }
