@@ -5,11 +5,9 @@ import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
 import { getApprovedReviews, getReviewStats, REVIEWS_PAGE_SIZE } from "@/lib/data/reviews";
-import { ReviewCard } from "@/components/ReviewCard";
 import { ReviewStars } from "@/components/ReviewStars";
 import { ReviewsLoadMore } from "@/components/ReviewsLoadMore";
 import { getReviewTargets } from "@/lib/review-targets";
-import { reviewListingLabel } from "@/lib/review-listing";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -67,13 +65,13 @@ export default async function ReviewsPage({ params }: { params: { locale: string
       {reviews.length === 0 ? (
         <p className="mt-10 text-ink/70">{t(locale, "reviewsEmpty")}</p>
       ) : (
-        <div className="mt-10 flex flex-col gap-4">
-          {reviews.map((r) => (
-            <ReviewCard key={r.id} review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
-          ))}
-        </div>
+        <ReviewsLoadMore
+          locale={locale}
+          initialReviews={reviews}
+          total={stats.count}
+          targets={targets}
+        />
       )}
-      <ReviewsLoadMore locale={locale} firstOffset={reviews.length} total={stats.count} targets={targets} />
     </div>
   );
 }
