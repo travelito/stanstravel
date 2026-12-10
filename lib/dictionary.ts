@@ -74,7 +74,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
       "Продумываем поездку целиком: гидов, экскурсии, транспорт, трансферы и железнодорожные билеты. Согласуем детали и план путешествия заранее.",
     aboutReason5Title: "Личное отношение и забота",
     aboutReason5Body:
-      "Мы остаёмся на связи и помогаем на протяжении поездки. Для нас важно, чтобы вы чувствовали себя комфортно и могли наслаждаться путешествием."
+      "Мы остаёмся на связи и помогаем на протяжении поездки. Для нас важно, чтобы вы чувствовали себя комфортно и могли наслаждаться путешествием.",
     contactsTitle: "Контакты",
     contactsPhone: "Телефон",
     contactsWhatsapp: "Написать в WhatsApp",
@@ -282,7 +282,7 @@ export const dictionary: Record<Locale, Record<string, string>> = {
       "We plan the whole experience: guides, excursions, transport, transfers and train tickets. We coordinate the details and itinerary with you in advance.",
     aboutReason5Title: "Personal care and support",
     aboutReason5Body:
-      "We stay in touch and support you throughout your trip. Your comfort matters, so you can focus on enjoying the journey."
+      "We stay in touch and support you throughout your trip. Your comfort matters, so you can focus on enjoying the journey.",
     contactsTitle: "Contacts",
     contactsPhone: "Phone",
     contactsWhatsapp: "Message on WhatsApp",
