@@ -36,7 +36,7 @@ export function HomeTourRow({
         {tours.map((tour) => {
           const stats = reviewStats?.get(tour.slug);
           return (
-            <div key={tour.slug} className="w-72 flex-shrink-0 snap-start lg:w-80">
+            <div key={tour.slug} className="w-72 flex-shrink-0 snap-start lg:w-[calc((100%-3rem)/4)]">
               <TourCard
                 tour={tour}
                 locale={locale}
