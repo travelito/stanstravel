@@ -6,7 +6,6 @@ import { localizedAlternates } from "@/lib/seo";
 import { getAllTours, groupToursByCity } from "@/lib/data/tours";
 import { getReviewStats } from "@/lib/data/reviews";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
-import { TourCard } from "@/components/TourCard";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
 import { CityTourRow } from "@/components/CityTourRow";
 import { HomeReviews } from "@/components/HomeReviews";
@@ -83,12 +82,12 @@ export default async function HomePage({
           tours={items.slice(0, 3)}
           locale={locale}
           reviewStats={tourStats}
-          priorityTourSlug={tours[0]?.slug}
+          priorityTourSlug={city === toursByCity[0]?.[0] ? items[0]?.slug : undefined}
         />
       ))}
 
       {excursionsByCity.map(([city, items]) => (
-        <CityExcursionRow key={city} city={city} excursions={items} locale={locale} reviewStats={excursionStats} />
+        <CityExcursionRow key={city} city={city} excursions={items.slice(0, 3)} locale={locale} reviewStats={excursionStats} />
       ))}
 
       <HomeReviews locale={locale} />
