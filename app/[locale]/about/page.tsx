@@ -53,10 +53,12 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
     { title: t(locale, "aboutReason1Title"), body: t(locale, "aboutReason1Body") },
     { title: t(locale, "aboutReason2Title"), body: t(locale, "aboutReason2Body") },
     { title: t(locale, "aboutReason3Title"), body: t(locale, "aboutReason3Body") },
+    { title: t(locale, "aboutReason4Title"), body: t(locale, "aboutReason4Body") },
+    { title: t(locale, "aboutReason5Title"), body: t(locale, "aboutReason5Body") },
   ];
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <div className="mx-auto max-w-5xl px-6 py-16">
       <JsonLd data={jsonLd} />
       <nav aria-label="breadcrumb" className="text-sm text-ink/70 mb-6 font-mono">
         <Link href={`/${locale}`} className="hover:text-turquoise">
@@ -65,18 +67,35 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
         / {t(locale, "aboutTitle")}
       </nav>
 
-      <h1 className="font-display text-3xl mb-4">{t(locale, "aboutTitle")}</h1>
-      <p className="text-ink/80 leading-relaxed mb-10">{t(locale, "aboutIntro")}</p>
+      <header className="mb-10 max-w-3xl">
+        <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-turquoiseDark">
+          StansTravel
+        </p>
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl mb-4">
+          {t(locale, "aboutTitle")}
+        </h1>
+        <p className="font-display text-xl leading-relaxed text-indigo mb-4">
+          {t(locale, "aboutSlogan")}
+        </p>
+        <p className="text-ink/80 leading-relaxed">{t(locale, "aboutIntro")}</p>
+      </header>
 
-      <div className="grid sm:grid-cols-3 gap-6 mb-14">
-        {reasons.map((r, i) => (
-          <div key={i} className="border border-ink/10 rounded-lg p-5 bg-white/40">
-            <p className="font-mono text-xs text-turquoiseDark mb-2">0{i + 1}</p>
-            <h2 className="font-display text-lg mb-2">{r.title}</h2>
-            <p className="text-sm text-ink/70">{r.body}</p>
-          </div>
-        ))}
-      </div>
+      <section aria-labelledby="about-reasons-title" className="mb-14">
+        <h2 id="about-reasons-title" className="font-display text-2xl mb-6">
+          {t(locale, "aboutReasonsTitle")}
+        </h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {reasons.map((r, i) => (
+            <article key={i} className="rounded-xl border border-ink/10 bg-white/50 p-5 sm:p-6">
+              <p className="mb-3 font-mono text-xs font-semibold tracking-wider text-turquoiseDark">
+                0{i + 1}
+              </p>
+              <h3 className="mb-2 font-display text-lg leading-snug">{r.title}</h3>
+              <p className="text-sm leading-relaxed text-ink/70">{r.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <FAQSection section={faq} />
 

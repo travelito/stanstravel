@@ -54,18 +54,27 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     excursionsTitle: "Короткие экскурсии",
     transfersTitle: "Трансферы между городами",
     trainTicketsTitle: "Билеты на скоростные поезда",
-    aboutTitle: "Почему выбрать нас",
+    aboutTitle: "Узбекистан глазами местных",
     aboutIntro:
-      "Мы — туристическая компания с опытом работы более пятнадцати лет в организации туров по Узбекистану и Центральной Азии.",
-    aboutReason1Title: "Пятнадцать лет опыта",
+      "Путешествуйте с теми, кто знает эту страну изнутри. StansTravel — команда местных профессиональных гидов, родившихся и выросших в Узбекистане. Все наши гиды имеют профессиональную подготовку и действующие лицензии. Более 15 лет мы помогаем путешественникам открывать историю, культуру и настоящую жизнь нашей страны.",
+    aboutSlogan: "Путешествуйте с теми, кто знает эту страну изнутри.",
+    aboutTeamTitle: "Ваши местные гиды в Узбекистане",
+    aboutReasonsTitle: "Почему путешественники выбирают нас",
+    aboutReason1Title: "Местные профессиональные гиды",
     aboutReason1Body:
-      "Мы организуем туры и экскурсии по Узбекистану уже больше пятнадцати лет и знаем регион изнутри.",
-    aboutReason2Title: "Личный подход",
+      "Наши гиды родились и выросли в Узбекистане, знают его историю, культуру и традиции. Каждый гид имеет профессиональную подготовку и действующую лицензию.",
+    aboutReason2Title: "Более 15 лет опыта",
     aboutReason2Body:
-      "Каждый маршрут можно адаптировать под ваши пожелания — по времени, темпу и интересам.",
-    aboutReason3Title: "Надёжная организация",
+      "Мы более пятнадцати лет знакомим путешественников с Узбекистаном, знаем регион, проверенные маршруты и особенности организации поездок.",
+    aboutReason3Title: "Индивидуальный подход",
     aboutReason3Body:
-      "Билеты, трансферы и гиды бронируются заранее — вы получаете подтверждение до начала поездки.",
+      "Учитываем ваши интересы, пожелания и темп путешествия. Помогаем подобрать маршрут, который подходит именно вам, а не подстраиваем вас под стандартную программу.",
+    aboutReason4Title: "Надёжная организация",
+    aboutReason4Body:
+      "Продумываем поездку целиком: гидов, экскурсии, транспорт, трансферы и железнодорожные билеты. Согласуем детали и план путешествия заранее.",
+    aboutReason5Title: "Личное отношение и забота",
+    aboutReason5Body:
+      "Мы остаёмся на связи и помогаем на протяжении поездки. Для нас важно, чтобы вы чувствовали себя комфортно и могли наслаждаться путешествием.",
     contactsTitle: "Контакты",
     contactsPhone: "Телефон",
     contactsWhatsapp: "Написать в WhatsApp",
@@ -253,18 +262,27 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     excursionsTitle: "Short Excursions",
     transfersTitle: "Transfers between Cities",
     trainTicketsTitle: "High-Speed Train Tickets",
-    aboutTitle: "Why choose us",
+    aboutTitle: "Uzbekistan through local eyes",
     aboutIntro:
-      "We're a tourism company with over fifteen years of experience organizing tours across Uzbekistan and Central Asia.",
-    aboutReason1Title: "Fifteen years of experience",
+      "Travel with people who know this country from the inside. StansTravel is a team of local professional guides, born and raised in Uzbekistan. Every guide on our team is professionally trained and holds a valid licence. For more than 15 years, we have helped travellers discover the history, culture and everyday life of our country.",
+    aboutSlogan: "Travel with people who know this country from the inside.",
+    aboutTeamTitle: "Your local guides in Uzbekistan",
+    aboutReasonsTitle: "Why travellers choose us",
+    aboutReason1Title: "Local professional guides",
     aboutReason1Body:
-      "We've been organizing tours and excursions across Uzbekistan for more than fifteen years and know the region inside out.",
-    aboutReason2Title: "A personal approach",
+      "Our guides were born and raised in Uzbekistan and know its history, culture and traditions. Every guide has professional training and a valid licence.",
+    aboutReason2Title: "More than 15 years of experience",
     aboutReason2Body:
-      "Every route can be adapted to your preferences — timing, pace, and interests.",
-    aboutReason3Title: "Reliable organization",
+      "For over fifteen years, we have been introducing travellers to Uzbekistan. We know the region, trusted routes and the details that make a trip run smoothly.",
+    aboutReason3Title: "A personal approach",
     aboutReason3Body:
-      "Tickets, transfers, and guides are booked in advance — you get confirmation before the trip starts.",
+      "We take your interests, preferences and pace into account, helping create a route that suits you rather than fitting you into a standard programme.",
+    aboutReason4Title: "Reliable trip planning",
+    aboutReason4Body:
+      "We plan the whole experience: guides, excursions, transport, transfers and train tickets. We coordinate the details and itinerary with you in advance.",
+    aboutReason5Title: "Personal care and support",
+    aboutReason5Body:
+      "We stay in touch and support you throughout your trip. Your comfort matters, so you can focus on enjoying the journey.",
     contactsTitle: "Contacts",
     contactsPhone: "Phone",
     contactsWhatsapp: "Message on WhatsApp",
