@@ -108,14 +108,26 @@ async function decodeImage(file: Blob): Promise<DecodedImage> {
   }
 }
 
-function encodeWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (!blob) return reject(new ImageProcessingError("encode"));
-      if (blob.type !== "image/webp") return reject(new ImageProcessingError("encode"));
-      resolve(blob);
-    }, "image/webp", quality);
+async function encodeWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+  const native = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, "image/webp", quality);
   });
+  if (native?.type === "image/webp") return native;
+
+  // iPhone and iPad browsers (and Safari on Mac) cannot write WebP from a
+  // canvas: they silently return PNG. Encode with a WebAssembly library
+  // instead, downloaded only when it is needed.
+  try {
+    const context = canvas.getContext("2d");
+    if (!context) throw new ImageProcessingError("encode");
+    const encode = (await import("@jsquash/webp/encode")).default;
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    const buffer = await encode(pixels, { quality: Math.round(quality * 100) });
+    return new Blob([buffer], { type: "image/webp" });
+  } catch (error) {
+    console.error("WebP encoding failed:", error);
+    throw new ImageProcessingError("encode");
+  }
 }
 
 async function renderVariant(image: DecodedImage, spec: ImageVariantSpec): Promise<Blob> {
