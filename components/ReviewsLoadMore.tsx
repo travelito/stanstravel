@@ -52,9 +52,11 @@ export function ReviewsLoadMore({
   return (
     <>
       {items.length > 0 && (
-        <div className="mt-4 flex flex-col gap-4">
+        <div className="mt-4 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-4 scroll-smooth">
           {items.map((r) => (
-            <ReviewCard key={r.id} review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
+            <div key={r.id} className="w-[85vw] max-w-[30rem] flex-shrink-0 snap-start">
+              <ReviewCard review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
+            </div>
           ))}
         </div>
       )}
