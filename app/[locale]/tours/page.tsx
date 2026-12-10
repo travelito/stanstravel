@@ -33,10 +33,14 @@ export default async function ToursPage({
   params,
 }: {
   params: { locale: string };
+  searchParams?: { city?: string };
 }) {
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale as Locale;
   const tours = await getAllTours();
+  const visibleTours = searchParams?.city
+    ? tours.filter((tour) => tour.city === searchParams.city)
+    : tours;
 
   const reviewStatsEntries = await Promise.all(
     tours.map(async (tour) => {
@@ -76,7 +80,7 @@ export default async function ToursPage({
       <h1 className="page-title mb-8">{t(locale, "toursTitle")}</h1>
       <h2 className="sr-only">{t(locale, "toursListHeading")}</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {tours.map((tour, i) => {
+        {visibleTours.map((tour, i) => {
           const stats = reviewStats.get(tour.slug);
           return (
             <TourCard
