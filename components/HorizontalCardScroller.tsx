@@ -46,6 +46,9 @@ export function HorizontalCardScroller({
     });
   };
 
+  const buttonClass =
+    "absolute top-1/2 z-10 hidden h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-indigo text-white shadow-[0_4px_24px_rgba(0,0,0,0.24)] transition hover:scale-105 hover:bg-turquoiseDark focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo md:flex";
+
   return (
     <div className="relative">
       <div
@@ -62,7 +65,7 @@ export function HorizontalCardScroller({
           type="button"
           aria-label={previousLabel}
           onClick={() => scroll(-1)}
-          className="absolute left-3 top-1/2 hidden h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_4px_24px_rgba(0,0,0,0.16)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo md:flex"
+          className={`${buttonClass} -left-8`}
         >
           <span aria-hidden="true" className="text-4xl font-light leading-none">‹</span>
         </button>
@@ -72,7 +75,7 @@ export function HorizontalCardScroller({
           type="button"
           aria-label={nextLabel}
           onClick={() => scroll(1)}
-          className="absolute right-3 top-1/2 hidden h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_4px_24px_rgba(0,0,0,0.16)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo md:flex"
+          className={`${buttonClass} -right-8`}
         >
           <span aria-hidden="true" className="text-4xl font-light leading-none">›</span>
         </button>
