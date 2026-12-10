@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/locales";
+import { cityPagePath } from "@/lib/city-pages";
 import { getAllTours } from "@/lib/data/tours";
 import { getAllExcursions } from "@/lib/data/excursions";
 import { getAllTransfers } from "@/lib/data/transfers";
@@ -50,6 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${siteUrl}/${locale}/tours/${tour.slug}`,
         lastModified: new Date(tour.updatedAt),
         changeFrequency: "monthly",
+      });
+    }
+
+    for (const city of Array.from(new Set(allExcursions.map((e) => e.city)))) {
+      entries.push({
+        url: `${siteUrl}/${locale}${cityPagePath(city)}`,
+        changeFrequency: "weekly",
       });
     }
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { cityLabel, cityLabelIn } from "@/lib/cities";
+import { cityPagePath } from "@/lib/city-pages";
 import type { Excursion } from "@/lib/data/excursions";
 import type { ReviewStats } from "@/lib/data/reviews";
 import { ExcursionCard } from "@/components/ExcursionCard";
@@ -23,7 +24,7 @@ export function CityExcursionRow({
       <div className="flex flex-col gap-1 mb-6 sm:flex-row sm:items-baseline sm:justify-between sm:gap-0">
         <h2 className="font-display text-2xl">{cityLabel(city, locale)}</h2>
         <Link
-          href={`/${locale}/excursions?city=${city}`}
+          href={`/${locale}${cityPagePath(city)}`}
           className="font-mono text-sm text-turquoiseDark hover:text-indigo whitespace-nowrap"
         >
           {t(locale, "seeAllExcursionsIn")} {cityLabelIn(city, locale)} →

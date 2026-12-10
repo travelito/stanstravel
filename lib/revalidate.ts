@@ -40,6 +40,7 @@ export async function revalidateExcursionPaths(slug?: string, notify = true) {
     revalidatePath(`/${locale}/excursions`);
     if (slug) revalidatePath(`/${locale}/excursions/${slug}`);
   }
+  revalidatePath("/[locale]/excursions/city/[city]", "page");
   revalidatePath("/sitemap.xml");
 
   revalidatePath("/admin/excursions");
@@ -102,6 +103,8 @@ export async function revalidateReviewPaths(
       }
     }
   }
+  // City pages show the same cards with ratings as the excursions list.
+  if (listing?.type === "excursion") revalidatePath("/[locale]/excursions/city/[city]", "page");
   revalidatePath("/admin");
   revalidatePath("/admin/reviews");
   if (reviewId) revalidatePath(`/admin/reviews/${reviewId}`);

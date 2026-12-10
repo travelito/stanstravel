@@ -27,7 +27,7 @@ export function CityFilterTabs({
         {t(locale, "excursionsAllCities")}
       </Link>
       {cities.map((city) => (
-        <Link key={city} href={`${basePath}?city=${city}`} className={tabClass(activeCity === city)}>
+        <Link key={city} href={`${basePath}/city/${city}`} className={tabClass(activeCity === city)}>
           {cityLabel(city, locale)}
         </Link>
       ))}

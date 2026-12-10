@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
-import { cityLabel } from "@/lib/cities";
+import { cityPagePath } from "@/lib/city-pages";
 import { localizedAlternates } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/schema";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
-import { getReviewStats } from "@/lib/data/reviews";
-import { ExcursionCard } from "@/components/ExcursionCard";
+import { ExcursionSections } from "@/components/ExcursionSections";
 import { CityFilterTabs } from "@/components/CityFilterTabs";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
 
@@ -44,19 +43,13 @@ export default async function ExcursionsPage({
   const grouped = groupExcursionsByCity(allExcursions, locale);
   const cityOrder = grouped.map(([city]) => city);
 
+  // City filters used to live at ?city=<city>; each city now has its own page.
+  // An unknown city is a real 404, not a copy of the full list.
   const requestedCity = searchParams.city;
-  // An unknown city in the URL (?city=zzz) is a real 404, not a copy of the full list.
-  if (requestedCity && !cityOrder.includes(requestedCity)) notFound();
-  const activeCity = requestedCity || null;
-  const sections = activeCity ? grouped.filter(([city]) => city === activeCity) : grouped;
-
-  const reviewStatsEntries = await Promise.all(
-    allExcursions.map(async (excursion) => {
-      const stats = await getReviewStats({ listingType: "excursion", listingSlug: excursion.slug });
-      return [excursion.slug, stats] as const;
-    })
-  );
-  const reviewStats = new Map(reviewStatsEntries);
+  if (requestedCity) {
+    if (!cityOrder.includes(requestedCity)) notFound();
+    permanentRedirect(`/${locale}${cityPagePath(requestedCity)}`);
+  }
 
   const faq = getFaqSection(locale, "excursions");
 
@@ -89,31 +82,12 @@ export default async function ExcursionsPage({
 
       <CityFilterTabs
         cities={cityOrder}
-        activeCity={activeCity}
+        activeCity={null}
         locale={locale}
         basePath={`/${locale}/excursions`}
       />
 
-      {sections.map(([city, items], sectionIndex) => (
-        <div key={city} className="mb-14">
-          <h2 className="font-display text-2xl mb-6">{cityLabel(city, locale)}</h2>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((excursion, itemIndex) => {
-              const stats = reviewStats.get(excursion.slug);
-              return (
-                <ExcursionCard
-                  key={excursion.slug}
-                  excursion={excursion}
-                  locale={locale}
-                  priority={sectionIndex === 0 && itemIndex === 0}
-                  rating={stats?.average}
-                  reviewCount={stats?.count ?? 0}
-                />
-              );
-            })}
-          </div>
-        </div>
-      ))}
+      <ExcursionSections sections={grouped} locale={locale} />
       <FAQSection section={faq} />
     </div>
   );
