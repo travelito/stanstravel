@@ -73,7 +73,7 @@ export function ReviewsLoadMore({
 
   return (
     <section className="mt-10 w-full" aria-label={t(locale, "reviewsTitle")}>
-      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 min-[1280px]:grid-cols-4">
         {pages[currentPage]?.map((review) => (
           <ReviewCard
             key={review.id}
