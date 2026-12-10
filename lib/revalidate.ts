@@ -1,5 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { locales } from "@/lib/locales";
+import { CITY_LABELS } from "@/lib/cities";
+import { cityPagePath } from "@/lib/city-pages";
 import { notifyIndexNow } from "@/lib/indexnow";
 import { listingTypeToSection, type ReviewListingType } from "@/lib/reviews";
 
@@ -46,7 +48,12 @@ export async function revalidateExcursionPaths(slug?: string, notify = true) {
   revalidatePath("/admin/excursions");
   if (slug) revalidatePath(`/admin/excursions/${slug}`);
 
-  if (notify) await notifyIndexNow(sectionUrls("excursions", slug));
+  // City pages list the same excursions. The saved excursion's city is not
+  // known here (and it may have just moved), so all city pages are sent.
+  const cityUrls = locales.flatMap((locale) =>
+    Object.keys(CITY_LABELS).map((city) => `/${locale}${cityPagePath(city)}`)
+  );
+  if (notify) await notifyIndexNow([...sectionUrls("excursions", slug), ...cityUrls]);
 }
 
 export async function revalidateTransferPaths(slug?: string, notify = true) {
