@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
-import { getAllTours } from "@/lib/data/tours";
+import { getAllTours, groupToursByCity } from "@/lib/data/tours";
 import { getReviewStats } from "@/lib/data/reviews";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { TourCard } from "@/components/TourCard";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
+import { CityTourRow } from "@/components/CityTourRow";
 import { HomeReviews } from "@/components/HomeReviews";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
@@ -55,6 +56,7 @@ export default async function HomePage({
   ]);
   const tourStats = new Map(tourStatsEntries);
   const excursionStats = new Map(excursionStatsEntries);
+  const toursByCity = groupToursByCity(tours, locale);
   const excursionsByCity = groupExcursionsByCity(excursions, locale);
 
   const jsonLd = graph(organizationNode(locale), websiteNode(locale));
@@ -74,32 +76,16 @@ export default async function HomePage({
         </Link>
       </section>
 
-      <section className="py-12">
-        <h2 className="font-display text-2xl mb-6">{t(locale, "toursTitle")}</h2>
-        <div
-          role="region"
-          aria-label={t(locale, "toursTitle")}
-          tabIndex={0}
-          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-3"
-        >
-          {tours.map((tour, i) => {
-            const stats = tourStats.get(tour.slug);
-            return (
-            <div key={tour.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
-              <TourCard tour={tour} locale={locale} priority={i === 0} rating={stats?.average} reviewCount={stats?.count ?? 0} />
-            </div>
-            );
-          })}
-        </div>
-        <div className="mt-6 flex justify-center">
-          <Link
-            href={`/${locale}/tours`}
-            className="font-mono text-sm text-turquoiseDark hover:text-indigo whitespace-nowrap"
-          >
-            {t(locale, "backToTours")} →
-          </Link>
-        </div>
-      </section>
+      {toursByCity.map(([city, items]) => (
+        <CityTourRow
+          key={city}
+          city={city}
+          tours={items.slice(0, 3)}
+          locale={locale}
+          reviewStats={tourStats}
+          priorityTourSlug={tours[0]?.slug}
+        />
+      ))}
 
       {excursionsByCity.map(([city, items]) => (
         <CityExcursionRow key={city} city={city} excursions={items} locale={locale} reviewStats={excursionStats} />
