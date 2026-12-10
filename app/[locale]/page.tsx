@@ -3,11 +3,11 @@ import type { Metadata } from "next";
 import { isLocale, locales, type Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import { localizedAlternates } from "@/lib/seo";
-import { getAllTours, groupToursByCity } from "@/lib/data/tours";
+import { getAllTours } from "@/lib/data/tours";
 import { getReviewStats } from "@/lib/data/reviews";
 import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
-import { CityTourRow } from "@/components/CityTourRow";
+import { HomeTourRow } from "@/components/HomeTourRow";
 import { HomeReviews } from "@/components/HomeReviews";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
@@ -55,7 +55,6 @@ export default async function HomePage({
   ]);
   const tourStats = new Map(tourStatsEntries);
   const excursionStats = new Map(excursionStatsEntries);
-  const toursByCity = groupToursByCity(tours, locale);
   const excursionsByCity = groupExcursionsByCity(excursions, locale);
 
   const jsonLd = graph(organizationNode(locale), websiteNode(locale));
@@ -75,19 +74,14 @@ export default async function HomePage({
         </Link>
       </section>
 
-      {toursByCity.map(([city, items]) => (
-        <CityTourRow
-          key={city}
-          city={city}
-          tours={items.slice(0, 3)}
-          locale={locale}
-          reviewStats={tourStats}
-          priorityTourSlug={city === toursByCity[0]?.[0] ? items[0]?.slug : undefined}
-        />
-      ))}
+      <HomeTourRow tours={tours} locale={locale} reviewStats={tourStats} priorityTourSlug={tours[0]?.slug} />
 
+      <section className="pt-10 pb-2">
+        <h2 className="font-display text-3xl">{t(locale, "homeExcursionsTitle")}</h2>
+        <p className="mt-2 max-w-3xl font-body text-base leading-relaxed text-ink/75">{t(locale, "homeExcursionsSubtitle")}</p>
+      </section>
       {excursionsByCity.map(([city, items]) => (
-        <CityExcursionRow key={city} city={city} excursions={items.slice(0, 3)} locale={locale} reviewStats={excursionStats} />
+        <CityExcursionRow key={city} city={city} excursions={items} locale={locale} reviewStats={excursionStats} />
       ))}
 
       <HomeReviews locale={locale} />
