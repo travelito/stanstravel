@@ -59,10 +59,10 @@ export function ReviewsLoadMore({
   const pageNumbers = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   return (
-    <section className="mt-10" aria-label={t(locale, "reviewsTitle")}>
+    <section className="mt-10 w-full" aria-label={t(locale, "reviewsTitle")}>
       <div className="flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-4 scroll-smooth">
         {visibleReviews.map((r) => (
-          <div key={r.id} className="w-[85vw] max-w-[30rem] flex-shrink-0 snap-start">
+          <div key={r.id} className="w-[85vw] flex-shrink-0 snap-start md:w-[calc((100%-1rem)/2)]">
             <ReviewCard review={r} locale={locale} listing={reviewListingLabel(r, targets, locale)} />
           </div>
         ))}
@@ -70,13 +70,13 @@ export function ReviewsLoadMore({
 
       {totalPages > 1 && (
         <nav className="mt-5 flex items-center justify-center gap-2" aria-label="Reviews pagination">
-          <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1 || loading} aria-label="Previous page" className="rounded-md border border-indigo px-3 py-2 text-indigo transition-colors hover:bg-indigo hover:text-plaster disabled:cursor-not-allowed disabled:opacity-40">←</button>
+          <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1 || loading} aria-label="Previous two reviews" className="rounded-md border border-indigo px-3 py-2 text-indigo transition-colors hover:bg-indigo hover:text-plaster disabled:cursor-not-allowed disabled:opacity-40">←</button>
           {pageNumbers.map((page) => (
             <button key={page} type="button" onClick={() => goToPage(page)} disabled={loading} aria-current={currentPage === page ? "page" : undefined} className={`min-w-9 rounded-md border px-3 py-2 text-sm transition-colors disabled:opacity-60 ${currentPage === page ? "border-indigo bg-indigo text-plaster" : "border-indigo/30 text-indigo hover:bg-indigo/10"}`}>
               {page}
             </button>
           ))}
-          <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages || loading} aria-label="Next page" className="rounded-md border border-indigo px-3 py-2 text-indigo transition-colors hover:bg-indigo hover:text-plaster disabled:cursor-not-allowed disabled:opacity-40">→</button>
+          <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages || loading} aria-label="Next two reviews" className="rounded-md border border-indigo px-3 py-2 text-indigo transition-colors hover:bg-indigo hover:text-plaster disabled:cursor-not-allowed disabled:opacity-40">→</button>
         </nav>
       )}
       {loading && <p className="mt-3 text-center text-sm text-ink/70">{t(locale, "reviewsLoading")}</p>}
