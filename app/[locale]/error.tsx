@@ -1,6 +1,8 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useEffect } from "react";
+import { isOutdatedPageError, reloadOnce } from "@/lib/auto-reload";
 
 // Shown instead of a page that failed to load (for example, the database did
 // not answer). Texts are kept here so the dictionary stays out of the browser.
@@ -17,8 +19,13 @@ const texts = {
   },
 };
 
-export default function LocaleError() {
+export default function LocaleError({ error }: { error: Error }) {
   const { locale } = useParams();
+
+  useEffect(() => {
+    if (isOutdatedPageError(error)) reloadOnce();
+  }, [error]);
+
   const copy = locale === "en" ? texts.en : texts.ru;
 
   return (
