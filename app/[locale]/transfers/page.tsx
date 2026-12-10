@@ -11,6 +11,47 @@ import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
 import { ListingImage } from "@/components/ListingImage";
+import { CITY_LABELS, cityLabel } from "@/lib/cities";
+import type { Transfer } from "@/lib/data/transfers";
+
+// Russian needs the genitive after «Из».
+const FROM_CITY_RU: Record<string, string> = {
+  samarkand: "Самарканда",
+  bukhara: "Бухары",
+  tashkent: "Ташкента",
+  khiva: "Хивы",
+};
+
+function fromHeading(city: string, locale: Locale): string {
+  if (locale === "en") return `From ${cityLabel(city, locale)}`;
+  return `Из ${FROM_CITY_RU[city] ?? cityLabel(city, locale)}`;
+}
+
+// Cities go in a fixed order. Inside a city: airport pickups, then routes to
+// the main cities, then the other places.
+function groupByDepartureCity(transfers: Transfer[], locale: Locale): [string, Transfer[]][] {
+  const order = Object.keys(CITY_LABELS);
+  const rank = (city: string) => {
+    const index = order.indexOf(city.toLowerCase());
+    return index === -1 ? order.length : index;
+  };
+  const groups = new Map<string, Transfer[]>();
+  for (const transfer of transfers) {
+    // «Tashkent Airport» belongs to Tashkent.
+    const city = transfer.fromCity.trim().toLowerCase().replace(/ airport$/, "");
+    groups.set(city, [...(groups.get(city) ?? []), transfer]);
+  }
+  for (const items of Array.from(groups.values())) {
+    const fromAirport = (transfer: Transfer) => Number(/ airport$/i.test(transfer.fromCity.trim()));
+    items.sort(
+      (a, b) =>
+        fromAirport(b) - fromAirport(a) ||
+        rank(a.toCity) - rank(b.toCity) ||
+        a.title[locale].localeCompare(b.title[locale], locale)
+    );
+  }
+  return Array.from(groups.entries()).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+}
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -38,6 +79,7 @@ export default async function TransfersPage({ params }: { params: { locale: stri
     transfers.map(async (transfer) => [transfer.slug, await getReviewStats({ listingType: "transfer", listingSlug: transfer.slug })] as const)
   );
   const reviewStats = new Map(reviewStatsEntries);
+  const groups = groupByDepartureCity(transfers, locale);
 
   const faq = getFaqSection(locale, "transfers");
 
@@ -68,8 +110,22 @@ export default async function TransfersPage({ params }: { params: { locale: stri
       </nav>
       <h1 className="page-title mb-4">{t(locale, "transfersTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "transfersIntro")}</p>
+      <nav aria-label={locale === "ru" ? "Город отправления" : "Departure city"} className="mb-10 flex flex-wrap gap-2">
+        {groups.map(([city]) => (
+          <a
+            key={city}
+            href={`#from-${city}`}
+            className="rounded-full border border-ink/15 bg-white/60 px-4 py-2 text-sm font-semibold text-ink hover:border-turquoise hover:text-turquoiseDark"
+          >
+            {fromHeading(city, locale)}
+          </a>
+        ))}
+      </nav>
+      {groups.map(([city, items], groupIndex) => (
+      <section key={city} id={`from-${city}`} className="mb-14 scroll-mt-36">
+      <h2 className="font-display text-2xl mb-6">{fromHeading(city, locale)}</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {transfers.map((tr, i) => {
+        {items.map((tr, i) => {
           const stats = reviewStats.get(tr.slug);
           return (
           <div
@@ -81,14 +137,14 @@ export default async function TransfersPage({ params }: { params: { locale: stri
                 src={tr.photos[0]?.medium ?? null}
                 alt={tr.title[locale]}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                priority={i === 0}
+                priority={groupIndex === 0 && i === 0}
               />
             </Link>
             <Link href={`/${locale}/transfers/${tr.slug}`} className="block p-5">
               <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
                 {tr.fromCity} → {tr.toCity} · {tr.transportType}
               </p>
-              <h2 className="font-display text-lg mt-1">{tr.title[locale]}</h2>
+              <h3 className="font-display text-lg mt-1">{tr.title[locale]}</h3>
               <p className="text-sm text-ink/70 mt-2">{tr.summary[locale]}</p>
               <div className="mt-3 flex items-center gap-2 text-sm">
                 {stats && stats.count > 0 && stats.average !== null ? (
@@ -114,7 +170,9 @@ export default async function TransfersPage({ params }: { params: { locale: stri
           );
         })}
       </div>
-      <p className="mt-10 text-sm text-ink/70">
+      </section>
+      ))}
+      <p className="text-sm text-ink/70">
         {t(locale, "transfersTrainPrompt")}{" "}
         <Link href={`/${locale}/train-tickets`} className="text-turquoiseDark hover:text-indigo">
           {t(locale, "trainTicketsTitle")}
