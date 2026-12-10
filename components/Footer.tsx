@@ -75,7 +75,7 @@ export function Footer({ locale }: { locale: Locale }) {
           </p>
           <ul className="space-y-3 text-sm">
             <li>
-              <a href={`tel:${phone.replace(/\\s/g, "")}`} className="transition-colors hover:text-turquoise">
+              <a href={`tel:${phone}`} className="transition-colors hover:text-turquoise">
                 {phone}
               </a>
             </li>
