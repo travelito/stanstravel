@@ -7,6 +7,7 @@ import { breadcrumbNode, faqPageNode, graph, pageNode, pageUrl } from "@/lib/sch
 import { getAllTours } from "@/lib/data/tours";
 import { getReviewStats } from "@/lib/data/reviews";
 import { TourCard } from "@/components/TourCard";
+import { PhoneSwipeRow } from "@/components/PhoneSwipeRow";
 import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
@@ -80,7 +81,10 @@ export default async function ToursPage({
       </nav>
       <h1 className="page-title mb-8">{t(locale, "toursTitle")}</h1>
       <h2 className="sr-only">{t(locale, "toursListHeading")}</h2>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <PhoneSwipeRow
+        expandLabel={`${locale === "ru" ? "Показать все туры" : "Show all tours"} (${visibleTours.length})`}
+        collapseLabel={locale === "ru" ? "Свернуть список" : "Show fewer"}
+      >
         {visibleTours.map((tour, i) => {
           const stats = reviewStats.get(tour.slug);
           return (
@@ -94,7 +98,7 @@ export default async function ToursPage({
             />
           );
         })}
-      </div>
+      </PhoneSwipeRow>
       <FAQSection section={faq} />
     </div>
   );
