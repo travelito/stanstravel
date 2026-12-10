@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
 import { ListingImage } from "@/components/ListingImage";
+import { PhotoSlider } from "@/components/PhotoSlider";
 import { CITY_LABELS, cityLabel } from "@/lib/cities";
 import type { Transfer } from "@/lib/data/transfers";
 
@@ -136,15 +137,20 @@ export default async function TransfersPage({ params }: { params: { locale: stri
             key={tr.slug}
             className="flex w-[85%] flex-shrink-0 snap-start flex-col overflow-hidden border border-ink/10 rounded-lg bg-white/40 hover:border-turquoise transition-colors sm:w-auto"
           >
-            <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
-              <ListingImage
-                src={tr.photos[0]?.medium ?? null}
+            {tr.photos.length > 0 ? (
+              <PhotoSlider
+                photos={tr.photos}
                 alt={tr.title[locale]}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                locale={locale}
+                href={`/${locale}/transfers/${tr.slug}`}
                 priority={groupIndex === 0 && i === 0}
               />
-            </Link>
-            <Link href={`/${locale}/transfers/${tr.slug}`} className="block p-5">
+            ) : (
+              <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
+                <ListingImage src={null} alt={tr.title[locale]} />
+              </Link>
+            )}
+            <Link href={`/${locale}/transfers/${tr.slug}`} className="group flex flex-1 flex-col p-5">
               <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
                 {tr.fromCity} → {tr.toCity} · {tr.transportType}
               </p>
@@ -169,6 +175,12 @@ export default async function TransfersPage({ params }: { params: { locale: stri
                   )}
                 </div>
               )}
+              {/* Shows that the card opens a page with more details. */}
+              <span className="mt-auto block pt-4">
+                <span className="block rounded-lg bg-turquoiseDark px-4 py-3 text-center text-sm font-semibold text-white transition-colors group-hover:bg-indigo">
+                  {locale === "ru" ? "Подробно" : "Details"}
+                </span>
+              </span>
             </Link>
           </div>
           );
