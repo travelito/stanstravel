@@ -31,6 +31,7 @@ export async function generateMetadata({
 
 export default async function ToursPage({
   params,
+  searchParams,
 }: {
   params: { locale: string };
   searchParams?: { city?: string };
