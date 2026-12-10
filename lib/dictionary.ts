@@ -17,6 +17,11 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroSubtitle:
       "Однодневные туры и экскурсии по Самарканду, Бухаре и Хиве — с гидом, без спешки.",
     heroCta: "Смотреть туры",
+    homeToursTitle: "Многодневные туры по Узбекистану",
+    homeToursSubtitle: "Готовые маршруты по нескольким городам Узбекистана — путешествие на несколько дней с продуманной программой.",
+    homeAllTours: "Все туры",
+    homeExcursionsTitle: "Экскурсии по городам",
+    homeExcursionsSubtitle: "Короткие экскурсии на несколько часов или на день. Выберите город и листайте все доступные экскурсии прямо здесь.",
     toursTitle: "Туры по городам",
     toursListHeading: "Туры",
     relatedToursTitle: "Другие туры",
@@ -200,6 +205,11 @@ export const dictionary: Record<Locale, Record<string, string>> = {
     heroSubtitle:
       "Day tours and excursions in Samarkand, Bukhara, and Khiva — guided, unhurried.",
     heroCta: "Browse tours",
+    homeToursTitle: "Multi-day tours across Uzbekistan",
+    homeToursSubtitle: "Ready-made itineraries through several cities in Uzbekistan, with a carefully planned programme over multiple days.",
+    homeAllTours: "All tours",
+    homeExcursionsTitle: "City excursions",
+    homeExcursionsSubtitle: "Short excursions lasting a few hours or a full day. Choose a city and browse all available excursions right here.",
     toursTitle: "Tours by City",
     toursListHeading: "Tours",
     relatedToursTitle: "Other tours",
