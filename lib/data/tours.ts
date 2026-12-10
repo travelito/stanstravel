@@ -106,3 +106,22 @@ export async function getTourBySlug(slug: string): Promise<Tour | undefined> {
   if (!data) return undefined;
   return rowToTour(data as TourRow);
 }
+
+// Groups tours by city, with cities ordered by number of tours (descending)
+// and tours within each city ordered by localized title.
+export function groupToursByCity(
+  tours: Tour[],
+  locale: Locale
+): [string, Tour[]][] {
+  return Object.entries(
+    tours.reduce<Record<string, Tour[]>>((acc, tour) => {
+      (acc[tour.city] ??= []).push(tour);
+      return acc;
+    }, {})
+  )
+    .map(([city, items]): [string, Tour[]] => [
+      city,
+      [...items].sort((a, b) => a.title[locale].localeCompare(b.title[locale], locale)),
+    ])
+    .sort((a, b) => b[1].length - a[1].length);
+}

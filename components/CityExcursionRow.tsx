@@ -5,6 +5,7 @@ import { cityLabel, cityLabelIn } from "@/lib/cities";
 import type { Excursion } from "@/lib/data/excursions";
 import type { ReviewStats } from "@/lib/data/reviews";
 import { ExcursionCard } from "@/components/ExcursionCard";
+import { HorizontalCardScroller } from "@/components/HorizontalCardScroller";
 
 export function CityExcursionRow({
   city,
@@ -28,29 +29,22 @@ export function CityExcursionRow({
           {t(locale, "seeAllExcursionsIn")} {cityLabelIn(city, locale)} →
         </Link>
       </div>
-      <div className="relative">
-        <div
-          role="region"
-          aria-label={`${locale === "ru" ? "Экскурсии по городу" : "Excursions in"} ${cityLabel(city, locale)}`}
-          tabIndex={0}
-          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 sm:pr-0 lg:grid-cols-3"
-        >
-          {excursions.map((excursion) => (
-            <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
-              <ExcursionCard
-                excursion={excursion}
-                locale={locale}
-                rating={reviewStats?.get(excursion.slug)?.average}
-                reviewCount={reviewStats?.get(excursion.slug)?.count ?? 0}
-              />
-            </div>
-          ))}
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-plaster to-transparent sm:hidden"
-        />
-      </div>
+      <HorizontalCardScroller
+        ariaLabel={`${locale === "ru" ? "Экскурсии по городу" : "Excursions in"} ${cityLabel(city, locale)}`}
+        previousLabel={locale === "ru" ? "Предыдущие экскурсии" : "Previous excursions"}
+        nextLabel={locale === "ru" ? "Следующие экскурсии" : "Next excursions"}
+      >
+        {excursions.map((excursion) => (
+          <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start lg:w-[calc((100%-3rem)/4)]">
+            <ExcursionCard
+              excursion={excursion}
+              locale={locale}
+              rating={reviewStats?.get(excursion.slug)?.average}
+              reviewCount={reviewStats?.get(excursion.slug)?.count ?? 0}
+            />
+          </div>
+        ))}
+      </HorizontalCardScroller>
     </section>
   );
 }
