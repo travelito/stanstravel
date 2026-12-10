@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState } from "react";
 import type { Locale } from "@/lib/locales";
 import { t } from "@/lib/dictionary";
 import type { PublicReview } from "@/lib/reviews";
@@ -17,9 +18,6 @@ function formatDate(iso: string, locale: Locale): string {
 
 const COMPACT_LONG_TEXT = 260;
 
-// `compact`: card for the sideways row on the home page. The text is cut to a
-// few lines (full text on /reviews) and at most 3 photos are shown, so that all
-// cards in the row have a similar height.
 const TYPE_LABEL_KEY = {
   tour: "reviewTypeTour",
   excursion: "reviewTypeExcursion",
@@ -27,8 +25,6 @@ const TYPE_LABEL_KEY = {
   train_ticket: "reviewTypeTrainTicket",
 } as const;
 
-// `listing`: what the review is about (shown under the stars, with a link).
-// Left out on the page of that listing itself, where it would repeat the page.
 export function ReviewCard({
   review,
   locale,
@@ -40,7 +36,10 @@ export function ReviewCard({
   compact?: boolean;
   listing?: ReviewListingLabel | null;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const isLongReview = review.body.length > COMPACT_LONG_TEXT;
   const date = formatDate(review.publishedAt ?? review.createdAt, locale);
+
   return (
     <article className={`rounded-lg border border-ink/10 bg-white/50 p-5 ${compact ? "h-full" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -57,19 +56,35 @@ export function ReviewCard({
       </div>
       {listing && (
         <p className={`mt-2 text-sm text-ink/70 ${compact ? "line-clamp-2" : ""}`}>
-          {t(locale, TYPE_LABEL_KEY[listing.type])}:{" "}
+          {t(locale, TYPE_LABEL_KEY[listing.type])}:{ " "}
           <Link href={listing.href} className="text-turquoiseDark hover:text-indigo">
             {listing.title}
           </Link>
         </p>
       )}
-      <p className={`mt-3 whitespace-pre-line leading-relaxed text-ink/90 ${compact ? "line-clamp-6" : ""}`}>
+      <p className={`mt-3 whitespace-pre-line leading-relaxed text-ink/90 ${compact || (isLongReview && !expanded) ? "line-clamp-6" : ""}`}>
         {review.body}
       </p>
-      {compact && review.body.length > COMPACT_LONG_TEXT && (
+      {compact && isLongReview && (
         <Link href={`/${locale}/reviews`} className="mt-1 inline-block font-mono text-xs text-turquoiseDark hover:text-indigo">
           {t(locale, "reviewsReadFull")}
         </Link>
+      )}
+      {!compact && isLongReview && (
+        <button
+          type="button"
+          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={expanded}
+          aria-label={expanded
+            ? (locale === "ru" ? "Свернуть отзыв" : "Collapse review")
+            : (locale === "ru" ? "Читать отзыв полностью" : "Read full review")}
+          title={expanded
+            ? (locale === "ru" ? "Свернуть" : "Show less")
+            : (locale === "ru" ? "Читать дальше" : "Read more")}
+          className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-indigo/30 text-lg leading-none text-indigo transition-colors hover:bg-indigo hover:text-plaster"
+        >
+          <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
+        </button>
       )}
       <ReviewPhotos photos={compact ? review.photos.slice(0, 3) : review.photos} locale={locale} />
       {review.ownerReply && (
