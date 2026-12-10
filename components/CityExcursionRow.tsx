@@ -33,10 +33,10 @@ export function CityExcursionRow({
           role="region"
           aria-label={`${locale === "ru" ? "Экскурсии по городу" : "Excursions in"} ${cityLabel(city, locale)}`}
           tabIndex={0}
-          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl "
+          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl"
         >
           {excursions.map((excursion) => (
-            <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start sm:w-auto">
+            <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start lg:w-80">
               <ExcursionCard
                 excursion={excursion}
                 locale={locale}
@@ -48,7 +48,7 @@ export function CityExcursionRow({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-plaster to-transparent sm:hidden"
+          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-plaster to-transparent"
         />
       </div>
     </section>
