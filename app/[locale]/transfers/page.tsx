@@ -11,7 +11,6 @@ import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
 import { ListingImage } from "@/components/ListingImage";
-import { PhotoSlider } from "@/components/PhotoSlider";
 import { CITY_LABELS, cityLabel } from "@/lib/cities";
 import type { Transfer } from "@/lib/data/transfers";
 
@@ -137,19 +136,14 @@ export default async function TransfersPage({ params }: { params: { locale: stri
             key={tr.slug}
             className="flex w-[85%] flex-shrink-0 snap-start flex-col overflow-hidden border border-ink/10 rounded-lg bg-white/40 hover:border-turquoise transition-colors sm:w-auto"
           >
-            {tr.photos.length > 0 ? (
-              <PhotoSlider
-                photos={tr.photos}
+            <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
+              <ListingImage
+                src={tr.photos[0]?.medium ?? null}
                 alt={tr.title[locale]}
-                locale={locale}
-                href={`/${locale}/transfers/${tr.slug}`}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 priority={groupIndex === 0 && i === 0}
               />
-            ) : (
-              <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
-                <ListingImage src={null} alt={tr.title[locale]} />
-              </Link>
-            )}
+            </Link>
             <Link href={`/${locale}/transfers/${tr.slug}`} className="group flex flex-1 flex-col p-5">
               <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
                 {tr.fromCity} → {tr.toCity} · {tr.transportType}
