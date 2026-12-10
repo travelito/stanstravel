@@ -35,7 +35,7 @@ export function CityExcursionRow({
         nextLabel={locale === "ru" ? "Следующие экскурсии" : "Next excursions"}
       >
         {excursions.map((excursion) => (
-          <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start lg:w-80">
+          <div key={excursion.slug} className="w-72 flex-shrink-0 snap-start lg:w-[calc((100%-3rem)/4)]">
             <ExcursionCard
               excursion={excursion}
               locale={locale}
