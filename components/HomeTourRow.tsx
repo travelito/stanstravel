@@ -4,6 +4,7 @@ import { t } from "@/lib/dictionary";
 import type { Tour } from "@/lib/data/tours";
 import type { ReviewStats } from "@/lib/data/reviews";
 import { TourCard } from "@/components/TourCard";
+import { HorizontalCardScroller } from "@/components/HorizontalCardScroller";
 
 export function HomeTourRow({
   tours,
@@ -27,30 +28,26 @@ export function HomeTourRow({
           {t(locale, "homeAllTours")} →
         </Link>
       </div>
-      <div className="relative">
-        <div
-          role="region"
-          aria-label={t(locale, "homeToursTitle")}
-          tabIndex={0}
-          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl"
-        >
-          {tours.map((tour) => {
-            const stats = reviewStats?.get(tour.slug);
-            return (
-              <div key={tour.slug} className="w-72 flex-shrink-0 snap-start lg:w-80">
-                <TourCard
-                  tour={tour}
-                  locale={locale}
-                  priority={tour.slug === priorityTourSlug}
-                  rating={stats?.average}
-                  reviewCount={stats?.count ?? 0}
-                />
-              </div>
-            );
-          })}
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-plaster to-transparent" />
-      </div>
+      <HorizontalCardScroller
+        ariaLabel={t(locale, "homeToursTitle")}
+        previousLabel={locale === "ru" ? "Предыдущие карточки туров" : "Previous tours"}
+        nextLabel={locale === "ru" ? "Следующие карточки туров" : "Next tours"}
+      >
+        {tours.map((tour) => {
+          const stats = reviewStats?.get(tour.slug);
+          return (
+            <div key={tour.slug} className="w-72 flex-shrink-0 snap-start lg:w-80">
+              <TourCard
+                tour={tour}
+                locale={locale}
+                priority={tour.slug === priorityTourSlug}
+                rating={stats?.average}
+                reviewCount={stats?.count ?? 0}
+              />
+            </div>
+          );
+        })}
+      </HorizontalCardScroller>
     </section>
   );
 }
