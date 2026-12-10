@@ -9,6 +9,7 @@ import { getAllExcursions, groupExcursionsByCity } from "@/lib/data/excursions";
 import { CityExcursionRow } from "@/components/CityExcursionRow";
 import { HomeTourRow } from "@/components/HomeTourRow";
 import { HomeReviews } from "@/components/HomeReviews";
+import { HomeBenefits } from "@/components/HomeBenefits";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { graph, organizationNode, websiteNode } from "@/lib/schema";
@@ -73,6 +74,8 @@ export default async function HomePage({
           {t(locale, "heroCta")}
         </Link>
       </section>
+
+      <HomeBenefits locale={locale} />
 
       <HomeTourRow tours={tours} locale={locale} reviewStats={tourStats} priorityTourSlug={tours[0]?.slug} />
 
