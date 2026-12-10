@@ -27,7 +27,7 @@ export function PhotoSlider({ photos, alt, locale }: { photos: Photo[]; alt: str
     "absolute top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-plaster/95 text-ink shadow-sm hover:bg-white sm:inline-flex";
 
   return (
-    <div className="relative h-72 w-full overflow-hidden rounded-xl bg-ink/5 sm:aspect-[4/3] sm:h-auto sm:max-w-2xl">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-ink/5 sm:max-w-2xl">
       <div
         ref={trackRef}
         onScroll={onScroll}
@@ -35,14 +35,25 @@ export function PhotoSlider({ photos, alt, locale }: { photos: Photo[]; alt: str
         className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
       >
         {photos.map((photo, index) => (
-          <div key={photo.medium + index} className="relative h-full min-w-full flex-shrink-0 snap-center">
+          <div key={photo.medium + index} className="relative h-full min-w-full flex-shrink-0 snap-center overflow-hidden">
+            {/* Blurred copy fills the space around a photo of another shape.
+                Same file as the photo, so nothing extra is downloaded. */}
+            <Image
+              src={photo.medium}
+              alt=""
+              aria-hidden="true"
+              fill
+              priority={index === 0}
+              sizes="(max-width: 672px) 100vw, 672px"
+              className="scale-110 object-cover blur-xl"
+            />
             <Image
               src={photo.medium}
               alt={index === 0 ? alt : `${alt} — ${index + 1}`}
               fill
               priority={index === 0}
               sizes="(max-width: 672px) 100vw, 672px"
-              className="object-cover"
+              className="object-contain"
             />
           </div>
         ))}
