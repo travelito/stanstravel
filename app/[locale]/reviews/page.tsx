@@ -33,7 +33,7 @@ export default async function ReviewsPage({ params }: { params: { locale: string
   ]);
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
+    <div className="mx-auto max-w-6xl px-6 py-16">
       <nav aria-label="breadcrumb" className="mb-6 font-mono text-sm text-ink/70">
         <Link href={`/${locale}`} className="hover:text-turquoise">
           {t(locale, "navHome")}
