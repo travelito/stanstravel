@@ -11,47 +11,7 @@ import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
 import { ListingImage } from "@/components/ListingImage";
-import { CITY_LABELS, cityLabel } from "@/lib/cities";
-import type { Transfer } from "@/lib/data/transfers";
-
-// Russian needs the genitive after «Из».
-const FROM_CITY_RU: Record<string, string> = {
-  samarkand: "Самарканда",
-  bukhara: "Бухары",
-  tashkent: "Ташкента",
-  khiva: "Хивы",
-};
-
-function fromHeading(city: string, locale: Locale): string {
-  if (locale === "en") return `From ${cityLabel(city, locale)}`;
-  return `Из ${FROM_CITY_RU[city] ?? cityLabel(city, locale)}`;
-}
-
-// Cities go in a fixed order. Inside a city: airport pickups, then routes to
-// the main cities, then the other places.
-function groupByDepartureCity(transfers: Transfer[], locale: Locale): [string, Transfer[]][] {
-  const order = Object.keys(CITY_LABELS);
-  const rank = (city: string) => {
-    const index = order.indexOf(city.toLowerCase());
-    return index === -1 ? order.length : index;
-  };
-  const groups = new Map<string, Transfer[]>();
-  for (const transfer of transfers) {
-    // «Tashkent Airport» belongs to Tashkent.
-    const city = transfer.fromCity.trim().toLowerCase().replace(/ airport$/, "");
-    groups.set(city, [...(groups.get(city) ?? []), transfer]);
-  }
-  for (const items of Array.from(groups.values())) {
-    const fromAirport = (transfer: Transfer) => Number(/ airport$/i.test(transfer.fromCity.trim()));
-    items.sort(
-      (a, b) =>
-        fromAirport(b) - fromAirport(a) ||
-        rank(a.toCity) - rank(b.toCity) ||
-        a.title[locale].localeCompare(b.title[locale], locale)
-    );
-  }
-  return Array.from(groups.entries()).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
-}
+import { fromHeading, groupByDepartureCity } from "@/lib/departure-cities";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));

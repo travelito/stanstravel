@@ -10,6 +10,7 @@ import { getReviewStats } from "@/lib/data/reviews";
 import { notFound } from "next/navigation";
 import { FAQSection } from "@/components/FAQSection";
 import { getFaqSection } from "@/lib/faqs";
+import { fromHeading, groupByDepartureCity } from "@/lib/departure-cities";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -37,6 +38,7 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
     tickets.map(async (ticket) => [ticket.slug, await getReviewStats({ listingType: "train_ticket", listingSlug: ticket.slug })] as const)
   );
   const reviewStats = new Map(reviewStatsEntries);
+  const groups = groupByDepartureCity(tickets, locale);
 
   const faq = getFaqSection(locale, "trainTickets");
 
@@ -67,19 +69,37 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
       </nav>
       <h1 className="page-title mb-4">{t(locale, "trainTicketsTitle")}</h1>
       <p className="mb-8 max-w-3xl text-ink/80 leading-relaxed">{t(locale, "trainTicketsIntro")}</p>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tickets.map((tt) => {
+      <nav aria-label={locale === "ru" ? "Город отправления" : "Departure city"} className="mb-10 flex flex-wrap gap-2">
+        {groups.map(([city]) => (
+          <a
+            key={city}
+            href={`#from-${city}`}
+            className="rounded-full border border-ink/15 bg-white/60 px-4 py-2 text-sm font-semibold text-ink hover:border-turquoise hover:text-turquoiseDark"
+          >
+            {fromHeading(city, locale)}
+          </a>
+        ))}
+      </nav>
+      {groups.map(([city, items]) => (
+      <section key={city} id={`from-${city}`} className="mb-14 scroll-mt-36">
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-2xl">{fromHeading(city, locale)}</h2>
+        <span className="font-mono text-sm text-ink/60 sm:hidden" aria-hidden="true">{items.length}</span>
+      </div>
+      {/* Phone: one swipeable row per city, the next card peeks in. Wider screens: grid. */}
+      <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto overscroll-x-contain px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+        {items.map((tt) => {
           const stats = reviewStats.get(tt.slug);
           return (
           <Link
             key={tt.slug}
             href={`/${locale}/train-tickets/${tt.slug}`}
-            className="block border border-ink/10 rounded-lg p-5 bg-white/40 hover:border-turquoise transition-colors"
+            className="group flex w-[85%] flex-shrink-0 snap-start flex-col border border-ink/10 rounded-lg p-5 bg-white/40 hover:border-turquoise transition-colors sm:w-auto"
           >
             <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide">
               {tt.fromCity} → {tt.toCity} · {tt.train}
             </p>
-            <h2 className="font-display text-lg mt-1">{tt.title[locale]}</h2>
+            <h3 className="font-display text-lg mt-1">{tt.title[locale]}</h3>
             <p className="text-sm text-ink/70 mt-2">{tt.summary[locale]}</p>
             <div className="mt-3 flex items-center gap-2 text-sm">
               {stats && stats.count > 0 && stats.average !== null ? (
@@ -100,11 +120,19 @@ export default async function TrainTicketsPage({ params }: { params: { locale: s
                 )}
               </div>
             )}
+            {/* Shows that the card opens a page with more details. */}
+            <span className="mt-auto block pt-4">
+              <span className="block rounded-lg bg-turquoiseDark px-4 py-3 text-center text-sm font-semibold text-white transition-colors group-hover:bg-indigo">
+                {locale === "ru" ? "Подробно" : "Details"}
+              </span>
+            </span>
           </Link>
           );
         })}
       </div>
-      <p className="mt-10 text-sm text-ink/70">
+      </section>
+      ))}
+      <p className="text-sm text-ink/70">
         {t(locale, "trainTicketsCarPrompt")}{" "}
         <Link href={`/${locale}/transfers`} className="text-turquoiseDark hover:text-indigo">
           {t(locale, "transfersTitle")}
