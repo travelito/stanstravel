@@ -64,15 +64,10 @@ export function ReviewCard({
           </Link>
         </p>
       )}
-      <p className={`mt-3 whitespace-pre-line leading-relaxed text-ink/90 ${compact || (isLongReview && !expanded) ? "line-clamp-6" : ""}`}>
+      <p className={`mt-3 whitespace-pre-line leading-relaxed text-ink/90 ${isLongReview && !expanded ? "line-clamp-6" : ""}`}>
         {review.body}
       </p>
-      {compact && isLongReview && (
-        <Link href={`/${locale}/reviews`} className="mt-1 inline-block font-mono text-xs text-turquoiseDark hover:text-indigo">
-          {t(locale, "reviewsReadFull")}
-        </Link>
-      )}
-      {!compact && isLongReview && (
+      {isLongReview && (
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
@@ -80,12 +75,12 @@ export function ReviewCard({
           aria-label={expanded
             ? (locale === "ru" ? "Свернуть отзыв" : "Collapse review")
             : (locale === "ru" ? "Читать отзыв полностью" : "Read full review")}
-          title={expanded
-            ? (locale === "ru" ? "Свернуть" : "Show less")
-            : (locale === "ru" ? "Читать дальше" : "Read more")}
-          className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full border border-indigo/30 text-lg leading-none text-indigo transition-colors hover:bg-indigo hover:text-plaster"
+          className="mt-1 inline-flex items-center gap-2 font-mono text-xs text-turquoiseDark transition-colors hover:text-indigo"
         >
-          <span aria-hidden="true">{expanded ? "↑" : "↓"}</span>
+          <span>{expanded
+            ? (locale === "ru" ? "Свернуть" : "Show less")
+            : t(locale, "reviewsReadFull")}</span>
+          <span aria-hidden="true" className="text-base leading-none">{expanded ? "↑" : "↓"}</span>
         </button>
       )}
       <ReviewPhotos photos={compact ? review.photos.slice(0, 3) : review.photos} locale={locale} />
