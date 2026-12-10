@@ -76,9 +76,9 @@ export default async function TransfersPage({ params }: { params: { locale: stri
             key={tr.slug}
             className="flex flex-col overflow-hidden border border-ink/10 rounded-lg bg-white/40 hover:border-turquoise transition-colors"
           >
-            <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block h-40 w-full">
+            <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
               <ListingImage
-                src={tr.photos[0]?.thumb ?? null}
+                src={tr.photos[0]?.medium ?? null}
                 alt={tr.title[locale]}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 priority={i === 0}

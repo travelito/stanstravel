@@ -8,6 +8,7 @@ import { t } from "@/lib/dictionary";
 import { localizedAlternates, seoDescription } from "@/lib/seo";
 import { getAllTransfers, getTransferBySlug } from "@/lib/data/transfers";
 import { ListingImage } from "@/components/ListingImage";
+import { PhotoSlider } from "@/components/PhotoSlider";
 import { ReviewsSection } from "@/components/ReviewsSection";
 import { whatsappNumber, telegramUsername } from "@/lib/contact";
 import { WhatsAppIcon, TelegramIcon } from "@/components/BrandIcons";
@@ -87,14 +88,13 @@ export default async function TransferDetailPage({
         / {transfer.title[locale]}
       </nav>
 
-      <div className="relative h-72 w-full rounded-lg overflow-hidden">
-        <ListingImage
-          src={transfer.photos[0]?.medium ?? null}
-          alt={transfer.title[locale]}
-          sizes="(max-width: 768px) 100vw, 768px"
-          priority
-        />
-      </div>
+      {transfer.photos.length > 0 ? (
+        <PhotoSlider photos={transfer.photos} alt={transfer.title[locale]} locale={locale} />
+      ) : (
+        <div className="relative h-72 w-full rounded-lg overflow-hidden">
+          <ListingImage src={null} alt={transfer.title[locale]} />
+        </div>
+      )}
 
       <p className="font-mono text-xs text-turquoiseDark uppercase tracking-wide mt-6">
         {transfer.fromCity} → {transfer.toCity} · {transfer.transportType}
