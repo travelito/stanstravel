@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 export function HorizontalCardScroller({
   ariaLabel,
@@ -11,7 +12,7 @@ export function HorizontalCardScroller({
   ariaLabel: string;
   previousLabel: string;
   nextLabel: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -40,43 +41,41 @@ export function HorizontalCardScroller({
     const element = scrollRef.current;
     if (!element) return;
     element.scrollBy({
-      left: direction * Math.max(element.clientWidth * 0.85, 280),
+      left: direction * element.clientWidth,
       behavior: "smooth",
     });
   };
 
   return (
-    <div className="relative md:pr-24">
+    <div className="relative">
       <div
         ref={scrollRef}
         role="region"
         aria-label={ariaLabel}
         tabIndex={0}
-        className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 pr-3 focus-visible:rounded-xl md:pr-0"
+        className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2 focus-visible:rounded-xl"
       >
         {children}
       </div>
-      {(canScrollLeft || canScrollRight) && (
-        <div className="absolute right-0 top-1/2 hidden -translate-y-1/2 flex-col gap-2 md:flex">
-          <button
-            type="button"
-            aria-label={previousLabel}
-            disabled={!canScrollLeft}
-            onClick={() => scroll(-1)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-plaster text-ink shadow-sm transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo"
-          >
-            <span aria-hidden="true" className="text-2xl leading-none">‹</span>
-          </button>
-          <button
-            type="button"
-            aria-label={nextLabel}
-            disabled={!canScrollRight}
-            onClick={() => scroll(1)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 bg-plaster text-ink shadow-sm transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo"
-          >
-            <span aria-hidden="true" className="text-2xl leading-none">›</span>
-          </button>
-        </div>
+      {canScrollLeft && (
+        <button
+          type="button"
+          aria-label={previousLabel}
+          onClick={() => scroll(-1)}
+          className="absolute left-3 top-1/2 hidden h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_4px_24px_rgba(0,0,0,0.16)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo md:flex"
+        >
+          <span aria-hidden="true" className="text-4xl font-light leading-none">‹</span>
+        </button>
+      )}
+      {canScrollRight && (
+        <button
+          type="button"
+          aria-label={nextLabel}
+          onClick={() => scroll(1)}
+          className="absolute right-3 top-1/2 hidden h-16 w-16 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_4px_24px_rgba(0,0,0,0.16)] transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo md:flex"
+        >
+          <span aria-hidden="true" className="text-4xl font-light leading-none">›</span>
+        </button>
       )}
     </div>
   );
