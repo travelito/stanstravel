@@ -123,14 +123,18 @@ export default async function TransfersPage({ params }: { params: { locale: stri
       </nav>
       {groups.map(([city, items], groupIndex) => (
       <section key={city} id={`from-${city}`} className="mb-14 scroll-mt-36">
-      <h2 className="font-display text-2xl mb-6">{fromHeading(city, locale)}</h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="mb-6 flex items-baseline justify-between gap-4">
+        <h2 className="font-display text-2xl">{fromHeading(city, locale)}</h2>
+        <span className="font-mono text-sm text-ink/60 sm:hidden" aria-hidden="true">{items.length}</span>
+      </div>
+      {/* Phone: one swipeable row per city, the next card peeks in. Wider screens: grid. */}
+      <div className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto overscroll-x-contain px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {items.map((tr, i) => {
           const stats = reviewStats.get(tr.slug);
           return (
           <div
             key={tr.slug}
-            className="flex flex-col overflow-hidden border border-ink/10 rounded-lg bg-white/40 hover:border-turquoise transition-colors"
+            className="flex w-[85%] flex-shrink-0 snap-start flex-col overflow-hidden border border-ink/10 rounded-lg bg-white/40 hover:border-turquoise transition-colors sm:w-auto"
           >
             <Link href={`/${locale}/transfers/${tr.slug}`} className="relative block aspect-[4/3] w-full">
               <ListingImage
