@@ -50,11 +50,11 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
   );
 
   const reasons = [
-    { title: t(locale, "aboutReason1Title"), body: t(locale, "aboutReason1Body") },
-    { title: t(locale, "aboutReason2Title"), body: t(locale, "aboutReason2Body") },
-    { title: t(locale, "aboutReason3Title"), body: t(locale, "aboutReason3Body") },
-    { title: t(locale, "aboutReason4Title"), body: t(locale, "aboutReason4Body") },
-    { title: t(locale, "aboutReason5Title"), body: t(locale, "aboutReason5Body") },
+    { title: t(locale, "aboutReason1Title"), body: t(locale, "aboutReason1Body"), icon: "guide" },
+    { title: t(locale, "aboutReason2Title"), body: t(locale, "aboutReason2Body"), icon: "experience" },
+    { title: t(locale, "aboutReason3Title"), body: t(locale, "aboutReason3Body"), icon: "personal" },
+    { title: t(locale, "aboutReason4Title"), body: t(locale, "aboutReason4Body"), icon: "planning" },
+    { title: t(locale, "aboutReason5Title"), body: t(locale, "aboutReason5Body"), icon: "care" },
   ];
 
   return (
@@ -85,11 +85,53 @@ export default function AboutPage({ params }: { params: { locale: string } }) {
           {t(locale, "aboutReasonsTitle")}
         </h2>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {reasons.map((r, i) => (
-            <article key={i} className="rounded-xl border border-ink/10 bg-white/50 p-5 sm:p-6">
-              <p className="mb-3 font-mono text-xs font-semibold tracking-wider text-turquoiseDark">
-                0{i + 1}
-              </p>
+          {reasons.map((r) => (
+            <article key={r.icon} className="rounded-xl border border-ink/10 bg-white/50 p-5 sm:p-6">
+              <div
+                aria-hidden="true"
+                className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-turquoise/10 text-turquoiseDark"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                >
+                  {r.icon === "guide" && (
+                    <>
+                      <circle cx="12" cy="8" r="3" />
+                      <path d="M5.5 20a6.5 6.5 0 0 1 13 0" />
+                      <path d="M18 5.5 19 7l1.8.3-1.3 1.3.3 1.9-1.8-.9-1.7.9.3-1.9-1.3-1.3 1.8-.3z" />
+                    </>
+                  )}
+                  {r.icon === "experience" && (
+                    <>
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="M12 7v5l3.5 2" />
+                    </>
+                  )}
+                  {r.icon === "personal" && (
+                    <>
+                      <circle cx="12" cy="12" r="8.5" />
+                      <path d="m8.5 12 2.2 2.2 4.8-5" />
+                      <path d="M12 3.5v2M20.5 12h-2" />
+                    </>
+                  )}
+                  {r.icon === "planning" && (
+                    <>
+                      <path d="M4 6.5h10M4 12h7M4 17.5h5" />
+                      <circle cx="17" cy="15.5" r="3.5" />
+                      <path d="m15.7 15.5 1 1 2-2.2" />
+                    </>
+                  )}
+                  {r.icon === "care" && (
+                    <path d="M20.8 8.8c0 4.2-8.8 10-8.8 10s-8.8-5.8-8.8-10A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8.8 2.6Z" />
+                  )}
+                </svg>
+              </div>
               <h3 className="mb-2 font-display text-lg leading-snug">{r.title}</h3>
               <p className="text-sm leading-relaxed text-ink/70">{r.body}</p>
             </article>
